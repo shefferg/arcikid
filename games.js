@@ -1,0 +1,11 @@
+// The ArciKid game list. To add a new game: add an entry here and make
+// a folder games/<id>/ with an index.html page and an img/ folder.
+window.ARCIKID_GAMES = [
+  {
+    id: "dragon-crazy",
+    name: "Dragon Crazy",
+    cover: "games/dragon-crazy/img/cover.jpg",
+    blurb: "קרב קסמים מתוק על אי של סוכריות! בחרו גיבור, אספו בובות ונצחו את כולם.",
+    tags: ["Windows", "1-8 שחקנים", "אונליין", "גילאי 8+"],
+  },
+];
