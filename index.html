@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArciKid - משחקים</title>
+  <meta name="description" content="ArciKid - משחקי מחשב שאפשר להוריד ולשחק בחינם.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="./" dir="ltr">
+        <img src="favicon.svg" alt="" width="40" height="40">
+        <span class="brand-name">ArciKid</span>
+      </a>
+      <nav class="nav">
+        <a href="#games">המשחקים</a>
+        <a href="#about">עלינו</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="home-hero">
+    <div class="sparkles" aria-hidden="true">
+      <span style="top:18%;right:8%;font-size:28px">✦</span>
+      <span style="top:30%;left:10%;font-size:22px;animation-delay:.8s">✦</span>
+      <span style="top:65%;right:20%;font-size:18px;animation-delay:1.6s">✦</span>
+      <span style="top:12%;left:30%;font-size:16px;animation-delay:2.2s">✦</span>
+      <span style="top:55%;left:22%;font-size:26px;animation-delay:1.2s">✦</span>
+    </div>
+    <div class="wrap">
+      <h1 dir="ltr">ArciKid</h1>
+      <p>משחקי מחשב צבעוניים ומשוגעים - להורדה בחינם!</p>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section id="games">
+      <h2 class="section-title">🎮 המשחקים שלנו</h2>
+      <div class="games-grid" id="games-grid"></div>
+    </section>
+
+    <section id="about">
+      <h2 class="section-title">⭐ מה זה ArciKid?</h2>
+      <div class="about">
+        <p>ArciKid הוא המקום של המשחקים שלי. כל משחק כאן נבנה מאפס - הגיבורים, העולמות, הסיפורים והמוזיקה.</p>
+        <p>כל המשחקים חינמיים. מורידים, מתקינים, ומשחקים - לבד, עם חברים על אותו מחשב, או אונליין.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap" dir="ltr">© <span id="year">2026</span> ArciKid</div>
+  </footer>
+
+  <script src="games.js"></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const grid = document.getElementById("games-grid");
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    for (const g of window.ARCIKID_GAMES) {
+      const a = document.createElement("a");
+      a.className = "game-card";
+      a.href = "games/" + g.id + "/";
+      a.innerHTML =
+        '<img src="' + esc(g.cover) + '" alt="' + esc(g.name) + '" loading="lazy">' +
+        '<div class="body"><h3 dir="ltr" style="text-align:right">' + esc(g.name) + '</h3>' +
+        '<p>' + esc(g.blurb) + '</p>' +
+        '<div class="tags">' + g.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join("") + '</div></div>';
+      grid.appendChild(a);
+    }
+    const soon = document.createElement("div");
+    soon.className = "game-card soon";
+    soon.innerHTML = '<div><div class="big">🚧</div><h3>עוד משחקים בדרך...</h3><p>תחזרו בקרוב!</p></div>';
+    grid.appendChild(soon);
+  </script>
+</body>
+</html>
