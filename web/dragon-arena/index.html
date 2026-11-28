@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>זירת הדרקונים - לשחק בדפדפן - ArciKid</title>
+  <meta name="description" content="משחקים בזירת הדרקונים ישר בדפדפן, בלי להתקין: במחשב, בטלפון או בטאבלט. גיבור ודרקון נגד 12 יריבים!">
+  <link rel="canonical" href="https://shefferg.github.io/arcikid/web/dragon-arena/">
+  <meta property="og:title" content="זירת הדרקונים - לשחק בדפדפן - ArciKid">
+  <meta property="og:description" content="גיבור ודרקון נגד 12 יריבים - ישר בדפדפן!">
+  <meta property="og:image" content="../../games/dragon-arena/img/cover.jpg">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../" dir="ltr">
+        <img src="../../favicon.svg" alt="" width="40" height="40">
+        <span class="brand-name">ArciKid</span>
+      </a>
+      <nav class="nav">
+        <a href="../../games/dragon-arena/">על המשחק</a>
+        <a href="../../">כל המשחקים</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" style="padding-top:24px">
+    <h1 class="section-title" style="text-align:center;margin-bottom:12px">🐉 זירת הדרקונים</h1>
+    <p class="rotate-hint">📱 כדאי לסובב את הטלפון לרוחב</p>
+    <div class="play-frame" id="frame">
+      <iframe id="game" src="../../play/dragon-arena/" title="זירת הדרקונים" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+    </div>
+    <div class="play-tools">
+      <button class="btn btn-play" id="fs" type="button">⛶ מסך מלא</button>
+      <a class="btn" href="../../games/dragon-arena/#download">💻 להורדה למחשב</a>
+    </div>
+    <p class="play-hint">הטעינה הראשונה לוקחת כמה שניות. אם מופיעה הודעה באנגלית - לוחצים עליה כדי להתחיל.<br>
+      ההתקדמות נשמרת בדפדפן של המכשיר הזה.</p>
+
+    <section style="margin-top:36px">
+      <h2 class="section-title">🎮 איך משחקים?</h2>
+      <dl class="req">
+        <dt>נגיעה / עכבר</dt><dd>לוחצים על הכפתורים ועל האויב שרוצים לפגוע בו</dd>
+        <dt>החץ הצבעוני</dt><dd>לוחצים על המסך כשהחץ בירוק - ומקבלים מכה מושלמת!</dd>
+        <dt>מטבעות</dt><dd>כל ניצחון שווה 50 מטבעות. בחנות קונים דמויות וביצי דרקון</dd>
+        <dt>מקלדת</dt><dd>אפשר גם עם החצים, Enter ורווח</dd>
+      </dl>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap"><a href="../../">← לכל המשחקים של <span dir="ltr">ArciKid</span></a></div>
+  </footer>
+
+  <script>
+    const frame = document.getElementById("frame");
+    document.getElementById("fs").addEventListener("click", async () => {
+      try {
+        if (frame.requestFullscreen) await frame.requestFullscreen();
+        else if (frame.webkitRequestFullscreen) frame.webkitRequestFullscreen();
+        else { location.href = "../../play/dragon-arena/"; return; }  // iPhone: open the game on its own page
+        if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape").catch(() => {});
+      } catch (e) {}
+      document.getElementById("game").focus();
+    });
+  </script>
+</body>
+</html>
