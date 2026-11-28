@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ArciKid - משחקים</title>
-  <meta name="description" content="ArciKid - משחקי מחשב צבעוניים לילדים להורדה ל-Windows. Dragon Crazy: קרב קסמים מתוק עם גיבורים, בובות ומשחק עם חברים. אבירי הקסם: הרפתקת קפיצות עם אביר וקוסמת.">
+  <meta name="description" content="ArciKid - משחקים צבעוניים לילדים: להורדה ל-Windows או לשחק ישר בדפדפן, במחשב, בטלפון ובטאבלט. Dragon Crazy: קרב קסמים מתוק עם גיבורים, בובות ומשחק עם חברים. אבירי הקסם: הרפתקת קפיצות עם אביר וקוסמת.">
   <link rel="canonical" href="https://shefferg.github.io/arcikid/">
   <meta name="google-site-verification" content="hcp-6HV5HW4mRJebuyhtvrzBBsRhxPOIo7gkNjVmpSE">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -21,7 +21,8 @@
         <span class="brand-name">ArciKid</span>
       </a>
       <nav class="nav">
-        <a href="#games">המשחקים</a>
+        <a href="#web-games">בדפדפן</a>
+        <a href="#games">להורדה</a>
         <a href="#about">עלינו</a>
       </nav>
     </div>
@@ -37,13 +38,20 @@
     </div>
     <div class="wrap">
       <h1 dir="ltr">ArciKid</h1>
-      <p>משחקי מחשב צבעוניים ומשוגעים - להורדה ישר למחשב!</p>
+      <p>משחקים צבעוניים ומשוגעים - להורדה למחשב, או לשחק ישר בדפדפן!</p>
     </div>
   </div>
 
   <main class="wrap">
+    <section id="web-games">
+      <h2 class="section-title">🌐 לשחק עכשיו בדפדפן</h2>
+      <p class="section-sub">בלי להוריד ובלי להתקין - במחשב, בטלפון או בטאבלט.</p>
+      <div class="games-grid" id="web-grid"></div>
+    </section>
+
     <section id="games">
-      <h2 class="section-title">🎮 המשחקים שלנו</h2>
+      <h2 class="section-title">💻 משחקים להורדה למחשב</h2>
+      <p class="section-sub">מורידים פעם אחת, מתקינים, ומשחקים ב-Windows.</p>
       <div class="games-grid" id="games-grid"></div>
     </section>
 
@@ -51,7 +59,7 @@
       <h2 class="section-title">⭐ מה זה ArciKid?</h2>
       <div class="about">
         <p>ArciKid הוא המקום של המשחקים שלי. כל משחק כאן נבנה מאפס - הגיבורים, העולמות, הסיפורים והמוזיקה.</p>
-        <p>כל המשחקים חינמיים. מורידים, מתקינים, ומשחקים - לבד, עם חברים על אותו מחשב, או אונליין.</p>
+        <p>יש משחקים שמורידים ומתקינים במחשב, ויש משחקים שמשחקים ישר כאן באתר - לבד, עם חברים על אותו מחשב, או אונליין.</p>
       </div>
     </section>
   </main>
@@ -65,17 +73,20 @@
     document.getElementById("year").textContent = new Date().getFullYear();
     const grid = document.getElementById("games-grid");
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    for (const g of window.ARCIKID_GAMES) {
+    const card = (g, href, badge) => {
       const a = document.createElement("a");
       a.className = "game-card";
-      a.href = "games/" + g.id + "/";
-      a.innerHTML =
+      a.href = href;
+      a.innerHTML = (badge ? '<span class="badge">' + badge + '</span>' : "") +
         '<img src="' + esc(g.cover) + '" alt="' + esc(g.name) + '" loading="lazy">' +
         '<div class="body"><h3 dir="ltr" style="text-align:right">' + esc(g.name) + '</h3>' +
         '<p>' + esc(g.blurb) + '</p>' +
         '<div class="tags">' + g.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join("") + '</div></div>';
-      grid.appendChild(a);
-    }
+      return a;
+    };
+    const webGrid = document.getElementById("web-grid");
+    for (const g of window.ARCIKID_WEB_GAMES || []) webGrid.appendChild(card(g, "web/" + g.id + "/", "▶ לשחק עכשיו"));
+    for (const g of window.ARCIKID_GAMES) grid.appendChild(card(g, "games/" + g.id + "/", ""));
     const soon = document.createElement("div");
     soon.className = "game-card soon";
     soon.innerHTML = '<div><div class="big">🚧</div><h3>עוד משחקים בדרך...</h3><p>תחזרו בקרוב!</p></div>';
