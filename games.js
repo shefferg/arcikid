@@ -1,5 +1,16 @@
-// The ArciKid game list. To add a new game: add an entry here and make
-// a folder games/<id>/ with an index.html page and an img/ folder.
+// The ArciKid game lists.
+// ARCIKID_WEB_GAMES: played right in the browser (computer, phone, tablet). Page: web/<id>/, game files: play/<id>/.
+// ARCIKID_GAMES: downloaded to Windows. Page: games/<id>/ with index.html and img/.
+window.ARCIKID_WEB_GAMES = [
+  {
+    id: "dragon-arena",
+    name: "זירת הדרקונים",
+    cover: "games/dragon-arena/img/cover.jpg",
+    blurb: "גיבור ודרקון נגד 12 יריבים בזירה! משחקים ישר בדפדפן - במחשב, בטלפון או בטאבלט.",
+    tags: ["דפדפן", "טלפון וטאבלט", "קרבות", "גילאי 7-11"],
+  },
+];
+
 window.ARCIKID_GAMES = [
   {
     id: "dragon-crazy",
