@@ -23,6 +23,7 @@
       <nav class="nav">
         <a href="#web-games">בדפדפן</a>
         <a href="#games">להורדה</a>
+        <a href="#rate">דירוג</a>
         <a href="#about">עלינו</a>
       </nav>
     </div>
@@ -53,6 +54,12 @@
       <h2 class="section-title">💻 משחקים להורדה למחשב</h2>
       <p class="section-sub">מורידים פעם אחת, מתקינים, ומשחקים ב-Windows.</p>
       <div class="games-grid" id="games-grid"></div>
+    </section>
+
+    <section id="rate">
+      <h2 class="section-title">⭐ דרגו את המשחקים</h2>
+      <p class="section-sub">כמה כוכבים מגיעים לכל משחק? 1 = ככה ככה, 2 = טוב, 3 = מעולה!</p>
+      <div class="rate-list" id="rate-list"></div>
     </section>
 
     <section id="about">
@@ -91,6 +98,21 @@
     soon.className = "game-card soon";
     soon.innerHTML = '<div><div class="big">🚧</div><h3>עוד משחקים בדרך...</h3><p>תחזרו בקרוב!</p></div>';
     grid.appendChild(soon);
+
+    // one rating row per game (a game that is both in the browser and for download is rated once)
+    const rateList = document.getElementById("rate-list");
+    const seen = new Set();
+    for (const g of [...window.ARCIKID_GAMES, ...(window.ARCIKID_WEB_GAMES || [])]) {
+      if (seen.has(g.id)) continue;
+      seen.add(g.id);
+      const row = document.createElement("div");
+      row.className = "rate-row";
+      row.innerHTML = '<a href="games/' + esc(g.id) + '/"><img src="' + esc(g.cover) + '" alt="" loading="lazy"></a>' +
+        '<div><h3 dir="ltr" style="text-align:right"><a href="games/' + esc(g.id) + '/">' + esc(g.name) + '</a></h3>' +
+        '<div data-rate-game="' + esc(g.id) + '"></div></div>';
+      rateList.appendChild(row);
+    }
   </script>
+  <script src="rating.js"></script>
 </body>
 </html>
