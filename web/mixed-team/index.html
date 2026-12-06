@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>צוות מעורבב - גורי על - לשחק בדפדפן - ArciKid</title>
+  <meta name="description" content="משחקים בצוות מעורבב - גורי על ישר בדפדפן, בלי להתקין: במחשב, בטלפון או בטאבלט. הרכב נוסע לבד - לוחצים על החבר שצריך ומצילים את מיקס-סיטי! לגילאי 3-5.">
+  <link rel="canonical" href="https://shefferg.github.io/arcikid/web/mixed-team/">
+  <meta property="og:title" content="צוות מעורבב - גורי על - לשחק בדפדפן - ArciKid">
+  <meta property="og:description" content="ריי והצוות המעורבב מצילים את מיקס-סיטי - ישר בדפדפן!">
+  <meta property="og:image" content="../../games/mixed-team/img/cover.jpg">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../" dir="ltr">
+        <img src="../../favicon.svg" alt="" width="40" height="40">
+        <span class="brand-name">ArciKid</span>
+      </a>
+      <nav class="nav">
+        <a href="../../games/mixed-team/">על המשחק</a>
+        <a href="../../">כל המשחקים</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" style="padding-top:24px">
+    <h1 class="section-title" style="text-align:center;margin-bottom:12px">🚗 צוות מעורבב - גורי על</h1>
+    <p class="rotate-hint">📱 כדאי לסובב את הטלפון לרוחב</p>
+    <div class="play-frame" id="frame">
+      <iframe id="game" src="../../play/mixed-team/?v=1.2.0" title="צוות מעורבב - גורי על" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+    </div>
+    <div class="play-tools">
+      <button class="btn btn-play" id="fs" type="button">⛶ מסך מלא</button>
+      <a class="btn" href="../../games/mixed-team/#download">💻 להורדה למחשב</a>
+    </div>
+    <p class="play-hint">הטעינה הראשונה לוקחת כמה שניות. אם מופיעה הודעה באנגלית - לוחצים עליה כדי להתחיל.<br>
+      ההתקדמות נשמרת בדפדפן של המכשיר הזה.</p>
+
+    <section style="margin-top:36px">
+      <h2 class="section-title">🎮 איך משחקים?</h2>
+      <dl class="req">
+        <dt>הרכב נוסע לבד</dt><dd>לא צריך לנהוג - רק לעזור לצוות!</dd>
+        <dt>נגיעה בפרצוף</dt><dd>כשמגיעים למכשול, הפרצוף של החבר שצריך מהבהב בירוק. נוגעים בו - והחבר משתמש בכוח שלו לבד</dd>
+        <dt>נגיעה במסך</dt><dd>קפיצה, בשביל הכיף ובשביל לאסוף כוכבים</dd>
+        <dt>כפתור ⏸</dt><dd>עצירה, או חזרה למפה</dd>
+        <dt>מקלדת</dt><dd>אפשר גם: רווח = קפיצה, 1-6 = החלפת חבר, Esc = עצירה</dd>
+      </dl>
+    </section>
+
+    <section id="rate">
+      <h2 class="section-title">⭐ כמה כוכבים מגיעים למשחק?</h2>
+      <div class="rate-box">
+        <p>שיחקתם? דרגו! 1 = ככה ככה, 2 = טוב, 3 = מעולה!</p>
+        <div data-rate-game="mixed-team"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap"><a href="../../">← לכל המשחקים של <span dir="ltr">ArciKid</span></a></div>
+  </footer>
+
+  <script>
+    const frame = document.getElementById("frame");
+    document.getElementById("fs").addEventListener("click", async () => {
+      try {
+        if (frame.requestFullscreen) await frame.requestFullscreen();
+        else if (frame.webkitRequestFullscreen) frame.webkitRequestFullscreen();
+        else { location.href = "../../play/mixed-team/"; return; }  // iPhone: open the game on its own page
+        if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape").catch(() => {});
+      } catch (e) {}
+      document.getElementById("game").focus();
+    });
+  </script>
+  <script src="../../rating.js"></script>
+</body>
+</html>
