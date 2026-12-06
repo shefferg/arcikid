@@ -306,6 +306,8 @@ footer {
 .rate-star:hover { transform: scale(1.12) rotate(-6deg); }
 .rate-star.on { color: var(--gold); background: #fff8dc; border-color: #ffe08a; text-shadow: 0 2px 0 #d9a514; }
 .rate-note { font-weight: 700; color: var(--purple-deep); font-size: 1.15rem; min-width: 90px; }
+.rate-avg { flex-basis: 100%; color: var(--ink-soft); font-size: 0.95rem; }
+.rate-avg:empty { display: none; }
 .rate.pop .rate-stars { animation: rate-pop 0.4s ease; }
 @keyframes rate-pop { 50% { transform: scale(1.15); } }
 .rate-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
