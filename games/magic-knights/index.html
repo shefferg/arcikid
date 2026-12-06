@@ -136,6 +136,13 @@
         <dt>גיל</dt><dd>מתאים במיוחד לגילאי 9 עד 12</dd>
       </dl>
     </section>
+    <section id="rate">
+      <h2 class="section-title">⭐ כמה כוכבים מגיעים למשחק?</h2>
+      <div class="rate-box">
+        <p>שיחקתם? דרגו! 1 = ככה ככה, 2 = טוב, 3 = מעולה!</p>
+        <div data-rate-game="magic-knights"></div>
+      </div>
+    </section>
   </main>
 
   <div class="lightbox" id="lightbox"><img alt=""></div>
@@ -155,5 +162,6 @@
     box.addEventListener("click", () => box.classList.remove("open"));
     document.addEventListener("keydown", e => { if (e.key === "Escape") box.classList.remove("open"); });
   </script>
+  <script src="../../rating.js"></script>
 </body>
 </html>
