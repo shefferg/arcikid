@@ -294,6 +294,17 @@ footer {
 .play-hint { text-align: center; color: var(--ink-soft); margin: 6px 0 0; }
 .rotate-hint { display: none; }
 
+/* ---------- ArciMind button (home page) ---------- */
+.mind-fab {
+  position: fixed; left: 18px; bottom: 18px; z-index: 20;
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 2rem; text-decoration: none;
+  background: radial-gradient(circle at 35% 30%, #7a2fc0, #1a0033); border: 3px solid #ffcc00;
+  box-shadow: 0 8px 22px rgba(26, 0, 51, 0.45); animation: mind-bob 2.6s ease-in-out infinite;
+}
+.mind-fab:hover { transform: scale(1.1); }
+@keyframes mind-bob { 50% { translate: 0 -6px; } }
+
 /* ---------- Ratings (1-3 stars) ---------- */
 .rate { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .rate-stars { display: flex; gap: 6px; }
