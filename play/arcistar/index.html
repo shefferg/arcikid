@@ -23,15 +23,15 @@
 <canvas id="unity-canvas" tabindex="-1"></canvas>
 <div id="loading"><h1>ArciStar</h1><div id="bar"><div id="fill"></div></div><div>טוען את החלליות...</div></div>
 <div id="rotate"><b>📱↻</b><div>סובבו את הטלפון לרוחב כדי לשחק</div></div>
-<script src="Build/WebGL.loader.js?v=1.2.0"></script>
+<script src="Build/WebGL.loader.js?v=1.3.0"></script>
 <script>
   var canvas = document.getElementById('unity-canvas');
   createUnityInstance(canvas, {
-    dataUrl: 'Build/WebGL.data.unityweb?v=1.2.0',
-    frameworkUrl: 'Build/WebGL.framework.js.unityweb?v=1.2.0',
-    codeUrl: 'Build/WebGL.wasm.unityweb?v=1.2.0',
+    dataUrl: 'Build/WebGL.data.unityweb?v=1.3.0',
+    frameworkUrl: 'Build/WebGL.framework.js.unityweb?v=1.3.0',
+    codeUrl: 'Build/WebGL.wasm.unityweb?v=1.3.0',
     streamingAssetsUrl: 'StreamingAssets',
-    companyName: 'ArciKid', productName: 'ArciStar', productVersion: '1.2'
+    companyName: 'ArciKid', productName: 'ArciStar', productVersion: '1.3'
   }, function (p) { document.getElementById('fill').style.width = (p * 100) + '%'; })
   .then(function () { document.getElementById('loading').style.display = 'none'; canvas.focus(); })
   .catch(function (e) { document.querySelector('#loading div:last-child').textContent = 'שגיאה בטעינה: ' + e; });
