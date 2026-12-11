@@ -342,3 +342,8 @@ footer {
   .rotate-hint { display: block; text-align: center; font-weight: 700; color: var(--purple-deep);
     background: var(--card-edge); border-radius: 14px; padding: 10px; margin: 0 0 14px; }
 }
+
+/* promo video on the home page */
+.promo-video { max-width: 960px; margin: 0 auto; border-radius: 22px; overflow: hidden;
+  border: 5px solid #fff; box-shadow: 0 12px 40px rgba(120, 60, 200, .35); background: #000; }
+.promo-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
