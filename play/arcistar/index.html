@@ -12,20 +12,26 @@
   #loading h1 { margin:0; font-size:56px; letter-spacing:2px; text-shadow:0 0 18px #3aa0ff; direction:ltr; }
   #bar { width:min(420px, 70vw); height:16px; border-radius:8px; background:#1a2340; overflow:hidden; }
   #fill { width:0%; height:100%; background:linear-gradient(90deg,#3aa0ff,#9be7ff); }
+  html, body, #unity-canvas { touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
+  #rotate { display:none; position:fixed; inset:0; z-index:10; background:#03040ce8; color:#bfefff; font-family:Arial, sans-serif;
+            flex-direction:column; align-items:center; justify-content:center; gap:14px; font-size:24px; text-align:center; padding:20px; }
+  #rotate b { font-size:64px; }
+  @media (orientation: portrait) and (pointer: coarse) { #rotate { display:flex; } }
 </style>
 </head>
 <body>
 <canvas id="unity-canvas" tabindex="-1"></canvas>
 <div id="loading"><h1>ArciStar</h1><div id="bar"><div id="fill"></div></div><div>טוען את החלליות...</div></div>
-<script src="Build/WebGL.loader.js"></script>
+<div id="rotate"><b>📱↻</b><div>סובבו את הטלפון לרוחב כדי לשחק</div></div>
+<script src="Build/WebGL.loader.js?v=1.1.0"></script>
 <script>
   var canvas = document.getElementById('unity-canvas');
   createUnityInstance(canvas, {
-    dataUrl: 'Build/WebGL.data.unityweb',
-    frameworkUrl: 'Build/WebGL.framework.js.unityweb',
-    codeUrl: 'Build/WebGL.wasm.unityweb',
+    dataUrl: 'Build/WebGL.data.unityweb?v=1.1.0',
+    frameworkUrl: 'Build/WebGL.framework.js.unityweb?v=1.1.0',
+    codeUrl: 'Build/WebGL.wasm.unityweb?v=1.1.0',
     streamingAssetsUrl: 'StreamingAssets',
-    companyName: 'ArciKid', productName: 'ArciStar', productVersion: '1.0'
+    companyName: 'ArciKid', productName: 'ArciStar', productVersion: '1.1'
   }, function (p) { document.getElementById('fill').style.width = (p * 100) + '%'; })
   .then(function () { document.getElementById('loading').style.display = 'none'; canvas.focus(); })
   .catch(function (e) { document.querySelector('#loading div:last-child').textContent = 'שגיאה בטעינה: ' + e; });
