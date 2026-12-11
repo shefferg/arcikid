@@ -3,6 +3,12 @@
 // ARCIKID_GAMES: downloaded to Windows. Page: games/<id>/ with index.html and img/.
 window.ARCIKID_WEB_GAMES = [
   {
+    id: "arcistar",
+    name: "ArciStar",
+    cover: "games/arcistar/img/cover.jpg",
+    blurb: "חדש! בוחרים טייס וחללית וטסים למשימות ב-5 כוכבים: אוספים קריסטלים, מתחמקים ממטאורים ונלחמים בספינת האם. משחקים ישר בדפדפן במחשב.",
+    tags: ["דפדפן", "מחשב עם מקלדת", "חלליות", "גילאי 7-12"],
+  },  {
     id: "dragon-arena",
     name: "זירת הדרקונים",
     cover: "games/dragon-arena/img/cover.jpg",
@@ -20,6 +26,12 @@ window.ARCIKID_WEB_GAMES = [
 
 window.ARCIKID_GAMES = [
   {
+    id: "arcistar",
+    name: "ArciStar",
+    cover: "games/arcistar/img/cover.jpg",
+    blurb: "הרפתקה בין הכוכבים! בוחרים טייס וחללית וטסים למשימות ב-5 כוכבים עד לקרב הגדול נגד ספינת האם של הצללים.",
+    tags: ["Windows", "שחקן אחד", "חלליות", "גילאי 7-12"],
+  },  {
     id: "dragon-crazy",
     name: "Dragon Crazy",
     cover: "games/dragon-crazy/img/cover.jpg",
