@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArciStar - לשחק בדפדפן - ArciKid</title>
+  <meta name="description" content="משחקים ב-ArciStar ישר בדפדפן, בלי להתקין: בוחרים טייס וחללית וטסים למשימות ב-5 כוכבים. מתאים למחשב עם מקלדת ועכבר.">
+  <link rel="canonical" href="https://shefferg.github.io/arcikid/web/arcistar/">
+  <meta property="og:title" content="ArciStar - לשחק בדפדפן - ArciKid">
+  <meta property="og:description" content="טיסת חלליות בין 5 כוכבים - ישר בדפדפן!">
+  <meta property="og:image" content="../../games/arcistar/img/cover.jpg">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../../" dir="ltr">
+        <img src="../../favicon.svg" alt="" width="40" height="40">
+        <span class="brand-name">ArciKid</span>
+      </a>
+      <nav class="nav">
+        <a href="../../games/arcistar/">על המשחק</a>
+        <a href="../../">כל המשחקים</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" style="padding-top:24px">
+    <h1 class="section-title" style="text-align:center;margin-bottom:12px">🚀 <span dir="ltr">ArciStar</span></h1>
+    <div class="play-frame" id="frame">
+      <iframe id="game" src="../../play/arcistar/?v=1.0.0" title="ArciStar" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+    </div>
+    <div class="play-tools">
+      <button class="btn btn-play" id="fs" type="button">⛶ מסך מלא</button>
+      <a class="btn" href="../../games/arcistar/#download">💻 להורדה למחשב</a>
+    </div>
+    <p class="play-hint">המשחק מיועד למחשב עם מקלדת ועכבר. הטעינה הראשונה לוקחת כמה שניות.<br>
+      ההתקדמות נשמרת בדפדפן של המחשב הזה.</p>
+
+    <section style="margin-top:36px">
+      <h2 class="section-title">🎮 איך משחקים?</h2>
+      <dl class="req">
+        <dt>חצים או WASD</dt><dd>טסים לכל הכיוונים</dd>
+        <dt>עכבר</dt><dd>מכוונים את החללית</dd>
+        <dt>רווח או לחיצה</dt><dd>יורים</dd>
+        <dt>Esc</dt><dd>עצירה, או חזרה למפה</dd>
+        <dt>החץ על המסך</dt><dd>מראה לאן לטוס</dd>
+      </dl>
+    </section>
+
+    <section id="rate">
+      <h2 class="section-title">⭐ כמה כוכבים מגיעים למשחק?</h2>
+      <div class="rate-box">
+        <p>שיחקתם? דרגו! 1 = ככה ככה, 2 = טוב, 3 = מעולה!</p>
+        <div data-rate-game="arcistar"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap"><a href="../../">← לכל המשחקים של <span dir="ltr">ArciKid</span></a></div>
+  </footer>
+
+  <script>
+    const frame = document.getElementById("frame");
+    document.getElementById("fs").addEventListener("click", async () => {
+      try {
+        if (frame.requestFullscreen) await frame.requestFullscreen();
+        else if (frame.webkitRequestFullscreen) frame.webkitRequestFullscreen();
+        else { location.href = "../../play/arcistar/"; return; }
+      } catch (e) {}
+      document.getElementById("game").focus();
+    });
+  </script>
+  <script src="../../rating.js"></script>
+</body>
+</html>
