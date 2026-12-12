@@ -3,7 +3,13 @@
 // ARCIKID_GAMES: downloaded to Windows. Page: games/<id>/ with index.html and img/.
 window.ARCIKID_WEB_GAMES = [
   {
-    id: "arcistar",
+    id: "shimon-day",
+    name: "היום של שמעון",
+    cover: "games/shimon-day/img/cover.jpg?v=1.0",
+    blurb: "חדש! יום שלם עם שמעון בן ה-9: מצחצחים שיניים, מתלבשים, הולכים לבית הספר, לומדים, משחקים כדורגל, רואים תוכנית בערב וחולמים על בננה. משחקים ישר בדפדפן - במחשב, בטלפון או בטאבלט.",
+    tags: ["דפדפן", "טלפון וטאבלט", "חיי ילד", "גילאי 6-10"],
+  },
+  {    id: "arcistar",
     name: "ArciStar",
     cover: "games/arcistar/img/cover.jpg?v=1.3",
     blurb: "חדש: גרפיקה וסאונד חדשים ומרהיבים! בוחרים טייס וחללית וטסים למשימות ב-5 כוכבים: אוספים קריסטלים, מתחמקים ממטאורים ונלחמים בספינת האם. משחקים ישר בדפדפן - במחשב, בטלפון או בטאבלט.",
@@ -26,6 +32,12 @@ window.ARCIKID_WEB_GAMES = [
 
 window.ARCIKID_GAMES = [
   {
+    id: "shimon-day",
+    name: "היום של שמעון",
+    cover: "games/shimon-day/img/cover.jpg?v=1.0",
+    blurb: "יום שלם עם שמעון מזרחי בן ה-9, מהשעון המעורר ועד חלום על בננה ענקית! 17 משחקונים: בוקר, בית ספר, אחר הצהריים וערב.",
+    tags: ["Windows", "שחקן אחד", "חיי ילד", "גילאי 6-10"],
+  },  {
     id: "arcistar",
     name: "ArciStar",
     cover: "games/arcistar/img/cover.jpg?v=1.3",
