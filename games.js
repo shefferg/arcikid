@@ -3,6 +3,13 @@
 // ARCIKID_GAMES: downloaded to Windows. Page: games/<id>/ with index.html and img/.
 window.ARCIKID_WEB_GAMES = [
   {
+    id: "moshe-day",
+    name: "היום של משה",
+    cover: "games/moshe-day/img/cover.jpg?v=1.0.1",
+    blurb: "חדש! יום שלם בגן עם משה בן ה-5, האח הקטן של שמעון: מפגש בוקר עם הגננת, פאזלים, חצר, הכלב שוקו וערב עם כל המשפחה. בלי צורך לקרוא! משחקים ישר בדפדפן - במחשב, בטלפון או בטאבלט.",
+    tags: ["דפדפן", "טלפון וטאבלט", "חיי ילד", "גילאי 3-6"],
+  },
+  {
     id: "shimon-day",
     name: "היום של שמעון",
     cover: "games/shimon-day/img/cover.jpg?v=2.1",
