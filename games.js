@@ -39,6 +39,13 @@ window.ARCIKID_WEB_GAMES = [
 
 window.ARCIKID_GAMES = [
   {
+    id: "moshe-day",
+    name: "היום של משה",
+    cover: "games/moshe-day/img/cover.jpg?v=1.0.1",
+    blurb: "יום שלם בגן עם משה בן ה-5, האח הקטן של שמעון! מהשעון המעורר, דרך הגן והחצר, ועד ערב עם כל המשפחה וחלום. בלי צורך לקרוא - חיצים מראים מה עושים.",
+    tags: ["Windows", "שחקן אחד", "חיי ילד", "גילאי 3-6"],
+  },
+  {
     id: "shimon-day",
     name: "היום של שמעון",
     cover: "games/shimon-day/img/cover.jpg?v=2.1",
