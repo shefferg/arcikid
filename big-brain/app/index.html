@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>מוח גדול</title>
-<meta name="description" content="מוח גדול - לומדים מתמטיקה, אנגלית ומדעים דרך משחקים קצרים וכיפיים">
+<meta name="description" content="מוח גדול - לומדים מתמטיקה, אנגלית, מדעים ושחמט דרך משחקים קצרים וכיפיים">
 <meta name="theme-color" content="#2a1468">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=1.0.0">
+<link rel="stylesheet" href="style.css?v=1.1.0">
 </head>
 <body>
 <div id="bg" aria-hidden="true">
@@ -24,7 +24,7 @@
   <div class="splash-in">
     <div class="logo-mind" id="start-mind"></div>
     <h1 class="logo"><span>מוח</span> <span>גדול</span></h1>
-    <p class="tag">לומדים בכיף · מתמטיקה · אנגלית · מדעים</p>
+    <p class="tag">לומדים בכיף · מתמטיקה · אנגלית · מדעים · שחמט</p>
     <button class="btn huge" id="start-btn">▶ יאללה מתחילים!</button>
   </div>
 </section>
@@ -84,6 +84,10 @@
     <button class="subject" data-s="science" style="--g1:#3ee08f;--g2:#11a8a8">
       <span class="s-icon">🔬</span><span class="s-name">מדעים</span><span class="s-level"></span><span class="s-stars"></span>
       <span class="s-deco">⚛</span></button>
+    <button class="subject" data-s="chess" style="--g1:#b77bff;--g2:#5a35d6">
+      <span class="s-new">חדש!</span>
+      <span class="s-icon">♟️</span><span class="s-name">שחמט</span><span class="s-level"></span><span class="s-stars"></span>
+      <span class="s-deco">♞</span></button>
   </div>
   <button class="daily-card" id="daily-card">
     <span class="d-icon">⚡</span>
@@ -96,6 +100,8 @@
 <!-- level map of a subject -->
 <section class="screen" id="levels">
   <header class="topbar slim"><button class="chip icon to-home" aria-label="חזרה">➡️</button><h2 id="lv-title"></h2><span></span></header>
+  <div class="lv-play" id="lv-play"><div><b>לשחק נגד ArciMind</b><small id="lv-wins"></small></div>
+    <button class="btn go" data-play="0">קל</button><button class="btn home" data-play="1">מאתגר</button></div>
   <div class="lv-map" id="lv-map"></div>
   <div class="spacer"></div>
 </section>
@@ -114,6 +120,23 @@
   <div class="g-mind" id="g-mind"></div>
   <div class="countdown" id="countdown"></div>
 </section>
+
+<!-- chess: lessons and the game against ArciMind -->
+<section class="screen" id="chess">
+  <header class="g-top"><button class="chip icon" id="c-quit" aria-label="יציאה">✖</button>
+    <div class="g-title" id="c-title"></div><button class="chip icon" id="c-say" aria-label="להשמיע שוב">🔊</button></header>
+  <div class="c-dots" id="c-dots"></div>
+  <div class="c-board" id="c-board" dir="ltr"></div>
+  <div class="c-panel"><div class="c-face" id="c-face"></div><div class="c-text" id="c-text" aria-live="polite"></div></div>
+  <div class="c-acts" id="c-acts"></div>
+  <div class="c-think" id="c-think">🧠 ArciMind חושב...</div>
+  <div class="c-log" id="c-log"></div>
+  <div class="overlay" id="c-promo"></div>
+</section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="cw-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffeec2"/><stop offset="1" stop-color="#f0b64a"/></linearGradient>
+  <linearGradient id="cb-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b48cff"/><stop offset=".45" stop-color="#6b37d9"/><stop offset="1" stop-color="#2b0f78"/></linearGradient>
+</defs></svg>
 
 <!-- result -->
 <section class="screen" id="result"><div class="card r-box" id="r-box"></div><div class="spacer"></div></section>
@@ -165,10 +188,11 @@
 <div id="toast"></div>
 <canvas id="fx"></canvas>
 
-<script src="js/data.js?v=1.0.0"></script>
-<script src="js/art.js?v=1.0.0"></script>
-<script src="js/audio.js?v=1.0.0"></script>
-<script src="js/play.js?v=1.0.0"></script>
-<script src="js/app.js?v=1.0.0"></script>
+<script src="js/data.js?v=1.1.0"></script>
+<script src="js/art.js?v=1.1.0"></script>
+<script src="js/audio.js?v=1.1.0"></script>
+<script src="js/play.js?v=1.1.0"></script>
+<script src="js/chess.js?v=1.1.0"></script>
+<script src="js/app.js?v=1.1.0"></script>
 </body>
 </html>
