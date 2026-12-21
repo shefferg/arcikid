@@ -4,7 +4,7 @@ window.BB = window.BB || {};
 
 BB.audio = (function () {
   const NAMES = ["click", "correct", "wrong", "star", "coin", "levelup", "win", "timeup", "tick", "whoosh",
-    "boing", "fart", "laugh", "unlock", "music_home", "music_game"];
+    "boing", "fart", "laugh", "unlock", "move", "capture", "music_home", "music_game"];
   let ctx = null, master, sfxBus, musicBus;
   const buffers = {};
   let musicSrc = null, musicName = null, wantMusic = null;
