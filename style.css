@@ -347,3 +347,25 @@ footer {
 .promo-video { max-width: 960px; margin: 0 auto; border-radius: 22px; overflow: hidden;
   border: 5px solid #fff; box-shadow: 0 12px 40px rgba(120, 60, 200, .35); background: #000; }
 .promo-video video, .promo-video iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; }
+/* ---------- מוח גדול (learning app - its own category, not a game) ---------- */
+.bb-feature { display: grid; grid-template-columns: 1.2fr 1fr; gap: 0; align-items: stretch; border-radius: 28px; overflow: hidden;
+  background: radial-gradient(120% 120% at 80% 0%, #6b3cf0 0%, #3a1a9a 45%, #170746 100%); color: #fff;
+  box-shadow: 0 14px 34px rgba(58, 26, 154, .35); text-decoration: none; transition: transform .2s; }
+.bb-feature:hover { transform: translateY(-4px); }
+.bb-feature img { width: 100%; height: 100%; object-fit: cover; }
+.bb-feature .bb-txt { padding: 26px 28px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.bb-feature .bb-kicker { display: inline-block; align-self: flex-start; background: #ffd84d; color: #6b3a00; font-weight: 800; border-radius: 99px; padding: 3px 14px; font-size: .95rem; }
+.bb-feature h3 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; }
+.bb-feature p { margin: 0; font-size: 1.08rem; opacity: .95; }
+.bb-feature .bb-go { align-self: flex-start; margin-top: 6px; background: linear-gradient(180deg, #4ff08f, #17b866); color: #fff; font-weight: 800;
+  border-radius: 18px; padding: 10px 20px; box-shadow: 0 5px 0 #0d8247; }
+@media (max-width: 760px) { .bb-feature { grid-template-columns: 1fr; } .bb-feature img { aspect-ratio: 16 / 9; } }
+.bb-hero { background: radial-gradient(120% 120% at 80% 0%, #6b3cf0 0%, #3a1a9a 45%, #170746 100%); color: #fff; padding: 34px 0 40px; text-align: center; }
+.bb-hero .cover { width: min(760px, 100%); margin: 0 auto 18px; border-radius: 24px; box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+.bb-hero .tagline { font-size: clamp(1.1rem, 2.6vw, 1.35rem); max-width: 720px; margin: 0 auto 22px; }
+.btn.btn-android { background: linear-gradient(180deg, #8ff05a, #3ddc84); color: #0b3d1f; box-shadow: 0 6px 0 #1f9a55; }
+.btn.btn-android svg { width: 28px; height: 28px; }
+.phone-gallery { display: flex; gap: 16px; overflow-x: auto; padding: 6px 4px 18px; scroll-snap-type: x mandatory; }
+.phone-gallery a { flex: none; width: 200px; border-radius: 26px; overflow: hidden; box-shadow: var(--shadow); border: 5px solid #2d1a4a; scroll-snap-align: start; background: #2d1a4a; }
+.phone-gallery img { width: 100%; aspect-ratio: 515 / 1115; object-fit: cover; }
+.phone-gallery figcaption { color: #fff; text-align: center; font-weight: 700; font-size: .9rem; padding: 4px 0 6px; }
