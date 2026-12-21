@@ -138,17 +138,29 @@ BB.art = (function () {
   function rankBrain(rank) {
     const r = BB.RANKS[rank] || BB.RANKS[0];
     const g = id("rb");
-    const crown = rank >= 3 ? `<path d="M52 8 l10 14 l12 -16 l12 16 l10 -14 l-4 24 h-36z" fill="#ffd84d" stroke="#b8860b" stroke-width="2"/>` : "";
-    const glasses = rank >= 2 ? `<g stroke="#24124a" stroke-width="3" fill="#ffffff55"><circle cx="62" cy="90" r="12"/><circle cx="100" cy="90" r="12"/><path d="M74 90 h14"/></g>` : "";
+    const glasses = rank === 2 || rank === 3 ? `<g stroke="#24124a" stroke-width="3" fill="#ffffff55"><circle cx="62" cy="90" r="12"/><circle cx="100" cy="90" r="12"/><path d="M74 90 h14"/></g>` : "";
+    const star = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -10 L3 -3.4 L10 -2.6 L4.7 2.2 L6.2 9.3 L0 5.7 L-6.2 9.3 L-4.7 2.2 L-10 -2.6 L-3 -3.4Z" fill="#ffd84d" stroke="#b8860b" stroke-width="1.5"/>`;
+    const bolt = (x, f) => `<path transform="translate(${x} 62) scale(${f} 1)" d="M4 -34 L-14 4 L-3 4 L-9 34 L15 -8 L3 -8 L12 -34Z" fill="#ffe14d" stroke="#d08a00" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const arm = (f) => `<g transform="translate(${f > 0 ? 136 : 24} 92) scale(${f} 1)"><path d="M-6 6 Q14 18 24 4 Q34 -10 22 -26" fill="none" stroke="#3a1a80" stroke-width="19" stroke-linecap="round"/><path d="M-6 6 Q14 18 24 4 Q34 -10 22 -26" fill="none" stroke="${r.color}" stroke-width="13" stroke-linecap="round"/><circle cx="21" cy="-29" r="10" fill="${r.color}" stroke="#3a1a80" stroke-width="3"/></g>`;
+    const wing = (f) => `<g transform="translate(${f > 0 ? 130 : 30} 84) scale(${f} 1)"><path d="M0 14 Q4 -34 44 -50 Q46 -34 38 -24 Q50 -26 48 -12 Q44 -2 34 0 Q42 4 34 14 Q20 26 0 14Z" fill="#fff" stroke="#b9c6ee" stroke-width="3" stroke-linejoin="round"/><path d="M10 6 Q18 -16 36 -26 M14 12 Q24 0 36 -6" fill="none" stroke="#cfd9f7" stroke-width="3" stroke-linecap="round"/></g>`;
+    const cape = (c1, c2) => `<path d="M40 60 Q2 96 -4 152 Q22 140 40 152 Q60 140 80 152 Q100 140 120 152 Q138 140 164 152 Q158 96 120 60Z" fill="${c1}" stroke="${c2}" stroke-width="3.5" stroke-linejoin="round"/>`;
+    const back = [, , , "", arm(-1) + arm(1), bolt(4, -1) + bolt(156, 1), cape("#ff3b5c", "#9c1230"), wing(-1) + wing(1), cape("#d3263f", "#ffd84d")][rank] || "";
+    const front = [, , , star(80, 14, 1.5),
+      `<path d="M30 62 Q80 44 132 60 L133 70 Q80 54 29 73Z" fill="#ff3b3b" stroke="#8d1414" stroke-width="2.5"/>` + star(81, 57, .8),
+      `<path d="M40 80 Q81 70 122 80 L119 100 Q100 106 87 98 L75 98 Q62 106 43 100Z" fill="#1b2a6b" fill-opacity=".55" stroke="#aef4ff" stroke-width="3"/><path d="M50 84 L62 82" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+      `<path d="M38 80 Q81 66 124 80 Q122 104 100 104 Q88 104 81 95 Q74 104 62 104 Q40 104 38 80Z" fill="#2a4bff" stroke="#14207a" stroke-width="3"/><circle cx="62" cy="90" r="8" fill="#fff"/><circle cx="100" cy="90" r="8" fill="#fff"/><circle cx="63" cy="90" r="4.5" fill="#24124a"/><circle cx="99" cy="90" r="4.5" fill="#24124a"/>` + star(81, 60, 1.3),
+      `<ellipse cx="80" cy="10" rx="34" ry="9" fill="none" stroke="#ffd84d" stroke-width="7"/><ellipse cx="80" cy="8" rx="34" ry="9" fill="none" stroke="#fff7c9" stroke-width="2.5"/>`,
+      `<path d="M38 40 L30 -6 L56 14 L80 -14 L104 14 L130 -6 L122 40 Q80 28 38 40Z" fill="#ffd23d" stroke="#a86b00" stroke-width="3.5" stroke-linejoin="round"/><path d="M39 40 Q80 28 121 40 L120 48 Q80 36 40 48Z" fill="#fff" stroke="#a86b00" stroke-width="2.5"/><circle cx="30" cy="-6" r="5" fill="#ff4f81"/><circle cx="80" cy="-14" r="6" fill="#38c6ff"/><circle cx="130" cy="-6" r="5" fill="#ff4f81"/><circle cx="80" cy="18" r="6" fill="#ff3b5c" stroke="#a86b00" stroke-width="2"/><circle cx="56" cy="24" r="4" fill="#3ee08f"/><circle cx="104" cy="24" r="4" fill="#3ee08f"/>`][rank] || "";
     return `
-<svg viewBox="0 0 160 160" class="rank-brain" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="-22 -22 204 182" class="rank-brain" xmlns="http://www.w3.org/2000/svg">
   <defs><radialGradient id="${g}" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#fff"/>
-    <stop offset=".35" stop-color="${r.color}"/><stop offset="1" stop-color="#5b2bb5"/></radialGradient></defs>
+    <stop offset=".35" stop-color="${r.color}"/><stop offset="1" stop-color="${rank === 7 ? "#e0a63a" : rank === 6 ? "#8d1140" : rank === 4 ? "#a3262f" : "#5b2bb5"}"/></radialGradient></defs>
+  ${back}
   <g transform="translate(0 16)"><path d="${brainPath()}" fill="url(#${g})" stroke="#3a1a80" stroke-width="3.5"/>
-  <g stroke="#3a1a80" stroke-width="2.5" fill="none" opacity=".45"><path d="M78 26 Q74 44 84 54 Q92 64 82 78"/><path d="M48 46 Q60 50 58 64"/><path d="M110 40 Q104 54 116 62"/></g>
-  <g transform="translate(0 -16)"><circle cx="62" cy="90" r="5" fill="#24124a"/><circle cx="100" cy="90" r="5" fill="#24124a"/>
-  ${glasses}<path d="M70 108 Q81 118 92 108" stroke="#24124a" stroke-width="3.5" fill="none" stroke-linecap="round"/></g></g>
-  ${crown}
+  <g stroke="#3a1a80" stroke-width="2.5" fill="none" opacity=".45"><path d="M78 26 Q74 44 84 54 Q92 64 82 78"/><path d="M48 46 Q60 50 58 64"/><path d="M110 40 Q104 54 116 62"/></g></g>
+  <circle cx="62" cy="90" r="5" fill="#24124a"/><circle cx="100" cy="90" r="5" fill="#24124a"/>
+  ${glasses}${rank >= 4 ? `<path d="M68 108 Q81 126 94 108Z" stroke="#24124a" stroke-width="3" fill="#ff6fa0" stroke-linejoin="round"/>` : `<path d="M70 108 Q81 118 92 108" stroke="#24124a" stroke-width="3.5" fill="none" stroke-linecap="round"/>`}
+  ${front}
 </svg>`;
   }
 
