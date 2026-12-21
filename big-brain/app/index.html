@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>מוח גדול</title>
+<meta name="description" content="מוח גדול - לומדים מתמטיקה, אנגלית ומדעים דרך משחקים קצרים וכיפיים">
+<meta name="theme-color" content="#2a1468">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css?v=1.0.0">
+</head>
+<body>
+<div id="bg" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="floaters"><span>7</span><span>A</span><span>⚛</span><span>+</span><span>B</span><span>★</span><span>3</span><span>×</span><span>Z</span><span>🪐</span><span>9</span><span>?</span></div>
+</div>
+
+<!-- splash: one tap to start (unlocks sound on phones) -->
+<section class="screen" id="splash">
+  <div class="splash-in">
+    <div class="logo-mind" id="start-mind"></div>
+    <h1 class="logo"><span>מוח</span> <span>גדול</span></h1>
+    <p class="tag">לומדים בכיף · מתמטיקה · אנגלית · מדעים</p>
+    <button class="btn huge" id="start-btn">▶ יאללה מתחילים!</button>
+  </div>
+</section>
+
+<!-- the secret gate -->
+<section class="screen" id="gate">
+  <div class="gate-top">
+    <div class="bubble" id="gate-bubble"><div id="prof-say"></div></div>
+    <div class="prof" id="prof"></div>
+    <div class="prof-name">פרופסור קקי</div>
+  </div>
+  <div class="gate-bottom">
+    <div class="slots" id="slots"></div>
+    <div class="gate-hint" id="gate-hint"></div>
+    <div class="keyboard" id="keyboard" dir="ltr"></div>
+  </div>
+</section>
+
+<!-- first time: who are you? -->
+<section class="screen" id="welcome">
+  <div class="card welcome-card">
+    <div class="w-mind" id="w-mind"></div>
+    <h2>היי! אני ArciMind 🧠</h2>
+    <p>המורה החמוד שלך. איך קוראים לך?</p>
+    <input id="w-name" maxlength="16" placeholder="השם שלי..." autocomplete="off">
+    <div class="w-gender" id="w-gender"><button class="on" data-g="m">👦 בן</button><button data-g="f">👧 בת</button></div>
+    <p class="small">בחרו דמות:</p>
+    <div class="w-avatars" id="w-avatars"></div>
+    <button class="btn huge go" id="w-go">🚀 בואו נתחיל!</button>
+  </div>
+</section>
+
+<!-- home -->
+<section class="screen" id="home">
+  <header class="topbar">
+    <div class="me"><span class="me-av" id="h-avatar"></span><div><b id="h-name"></b><small id="h-rank"></small></div></div>
+    <div class="chips">
+      <span class="chip" title="נקודות">💎 <b id="h-points">0</b></span>
+      <span class="chip" title="כוכבים">⭐ <b id="h-stars">0</b></span>
+      <span class="chip streak" id="streak-chip" title="ימים ברצף">🔥 <b id="h-streak">0</b></span>
+      <button class="chip icon" id="h-settings" aria-label="הגדרות">⚙️</button>
+    </div>
+  </header>
+  <div class="challenge-banner" id="challenge-banner"></div>
+  <div class="rank-card card">
+    <div class="rank-road" id="rank-road"></div>
+    <div class="rank-bar"><div id="rank-bar"></div></div>
+    <div class="rank-next" id="rank-next"></div>
+  </div>
+  <div class="subjects">
+    <button class="subject" data-s="math" style="--g1:#ff9a3c;--g2:#ff4f81">
+      <span class="s-icon">🧮</span><span class="s-name">מתמטיקה</span><span class="s-level"></span><span class="s-stars"></span>
+      <span class="s-deco">1+2=3</span></button>
+    <button class="subject" data-s="english" style="--g1:#38c6ff;--g2:#6a5cff">
+      <span class="s-icon">🔤</span><span class="s-name">אנגלית</span><span class="s-level"></span><span class="s-stars"></span>
+      <span class="s-deco" dir="ltr">ABC</span></button>
+    <button class="subject" data-s="science" style="--g1:#3ee08f;--g2:#11a8a8">
+      <span class="s-icon">🔬</span><span class="s-name">מדעים</span><span class="s-level"></span><span class="s-stars"></span>
+      <span class="s-deco">⚛</span></button>
+  </div>
+  <button class="daily-card" id="daily-card">
+    <span class="d-icon">⚡</span>
+    <span class="d-txt"><b>אתגר יומי נגד חברים</b><small id="daily-sub"></small></span>
+    <span class="d-badge" id="daily-badge">חדש!</span>
+  </button>
+  <div class="spacer"></div>
+</section>
+
+<!-- level map of a subject -->
+<section class="screen" id="levels">
+  <header class="topbar slim"><button class="chip icon to-home" aria-label="חזרה">➡️</button><h2 id="lv-title"></h2><span></span></header>
+  <div class="lv-map" id="lv-map"></div>
+  <div class="spacer"></div>
+</section>
+
+<!-- the game -->
+<section class="screen" id="game">
+  <header class="g-top">
+    <button class="chip icon" id="g-quit" aria-label="יציאה">✖</button>
+    <div class="g-title" id="g-title"></div>
+    <div class="g-ring" id="g-ring"><span id="g-time">60</span></div>
+  </header>
+  <div class="g-status"><span class="g-count" id="g-count"></span><span class="g-combo" id="g-combo"></span>
+    <span class="g-score">💎 <b id="g-score">0</b></span></div>
+  <div class="g-q" id="g-q"></div>
+  <div class="answers" id="g-answers"></div>
+  <div class="g-mind" id="g-mind"></div>
+  <div class="countdown" id="countdown"></div>
+</section>
+
+<!-- result -->
+<section class="screen" id="result"><div class="card r-box" id="r-box"></div><div class="spacer"></div></section>
+
+<!-- daily challenge lobby -->
+<section class="screen" id="daily">
+  <header class="topbar slim"><button class="chip icon to-home" aria-label="חזרה">➡️</button><h2>⚡ אתגר יומי</h2><span></span></header>
+  <div class="card daily-box">
+    <div class="d-hero">⚡🧠⚡</div>
+    <p>כל היום כולם מקבלים <b>אותן 10 שאלות</b>.<br>מי שעונה הכי מהר - מנצח! כל טעות = <b><bdi>+5</bdi> שניות</b>.</p>
+    <h3>🏆 הטבלה של היום</h3>
+    <div class="board" id="d-board"></div>
+    <button class="btn huge go" id="d-go">⚡ מתחילים!</button>
+    <button class="btn share" id="d-share">📤 לשלוח אתגר לחברים</button>
+  </div>
+  <div class="spacer"></div>
+</section>
+
+<!-- ArciMind (floating helper) -->
+<div id="mind" class="hidden"><div id="mind-bubble"></div><div id="mind-face"></div></div>
+
+<!-- rank up overlay -->
+<div class="overlay" id="rankup">
+  <div class="card ru-card">
+    <div class="ru-rays"></div>
+    <div class="ru-title">🎉 עלית דרגה! 🎉</div>
+    <div class="ru-brain" id="ru-brain"></div>
+    <div class="ru-name" id="ru-name"></div>
+    <div class="ru-text" id="ru-text"></div>
+    <div class="ru-prof" id="ru-prof"></div>
+    <button class="btn huge go" id="ru-ok">יששש! 🙌</button>
+  </div>
+</div>
+
+<!-- settings -->
+<div class="overlay" id="settings">
+  <div class="card set-card">
+    <h2>⚙️ הגדרות</h2>
+    <label class="sw"><input type="checkbox" id="set-sound"><span></span> 🔔 צלילים</label>
+    <label class="sw"><input type="checkbox" id="set-music"><span></span> 🎵 מוזיקה</label>
+    <label class="sw"><input type="checkbox" id="set-voice"><span></span> 🗣️ קול מדבר</label>
+    <button class="btn" id="set-profile">✏️ לשנות שם ודמות</button>
+    <button class="btn danger" id="set-reset">🗑️ להתחיל מההתחלה</button>
+    <p class="small" id="set-stats"></p>
+    <button class="btn go" id="set-close">סגור</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<canvas id="fx"></canvas>
+
+<script src="js/data.js?v=1.0.0"></script>
+<script src="js/art.js?v=1.0.0"></script>
+<script src="js/audio.js?v=1.0.0"></script>
+<script src="js/play.js?v=1.0.0"></script>
+<script src="js/app.js?v=1.0.0"></script>
+</body>
+</html>
