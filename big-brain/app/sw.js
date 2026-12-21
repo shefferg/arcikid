@@ -1,11 +1,11 @@
 // מוח גדול - offline cache (web version). Bump CACHE when files change.
-const CACHE = "bigbrain-1.0.0";
+const CACHE = "bigbrain-1.1.0";
 const FILES = [
-  "./", "index.html", "style.css?v=1.0.0", "manifest.webmanifest",
-  "js/data.js?v=1.0.0", "js/art.js?v=1.0.0", "js/audio.js?v=1.0.0", "js/play.js?v=1.0.0", "js/app.js?v=1.0.0",
+  "./", "index.html", "style.css?v=1.1.0", "manifest.webmanifest",
+  "js/data.js?v=1.1.0", "js/art.js?v=1.1.0", "js/audio.js?v=1.1.0", "js/play.js?v=1.1.0", "js/chess.js?v=1.1.0", "js/app.js?v=1.1.0",
   "img/icon-192.png", "img/icon-512.png",
   ...["click", "correct", "wrong", "star", "coin", "levelup", "win", "timeup", "tick", "whoosh", "boing", "fart",
-    "laugh", "unlock", "music_home", "music_game"].map((n) => "sfx/" + n + ".mp3"),
+    "laugh", "unlock", "move", "capture", "music_home", "music_game"].map((n) => "sfx/" + n + ".mp3"),
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
