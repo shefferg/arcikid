@@ -369,3 +369,8 @@ footer {
 .phone-gallery a { flex: none; width: 200px; border-radius: 26px; overflow: hidden; box-shadow: var(--shadow); border: 5px solid #2d1a4a; scroll-snap-align: start; background: #2d1a4a; }
 .phone-gallery img { width: 100%; aspect-ratio: 515 / 1115; object-fit: cover; }
 .phone-gallery figcaption { color: #fff; text-align: center; font-weight: 700; font-size: .9rem; padding: 4px 0 6px; }
+
+/* ארקי-צ'אט */
+.ac-hero { background: radial-gradient(120% 120% at 85% 0%, #6b4bff 0%, #2c1a6b 45%, #0f2f5c 100%); }
+.bb-feature.ac-feature { background: radial-gradient(120% 120% at 15% 0%, #19d3c5 0%, #3d3bd8 45%, #1b1446 100%); box-shadow: 0 14px 34px rgba(29, 60, 170, .35); }
+.bb-feature.ac-feature .bb-kicker { background: #ff5fa8; color: #fff; }
