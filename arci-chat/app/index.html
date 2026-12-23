@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#1b1446">
+<title>ארקי-צ'אט</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<div id="app">
+  <!-- הרשמה: מקבלים מספר -->
+  <section id="setup" class="screen">
+    <div class="setup-inner">
+      <div class="logo-big"><span class="logo-bubble">💬</span></div>
+      <h1 class="brand">ארקי-צ'אט</h1>
+      <p class="tag">כל אחד מקבל מספר משלו של 3 ספרות.<br>שומרים מספרים של חברים, ומדברים בהודעות, בהקלטות ובשיחות וידאו!</p>
+      <div id="slot" class="slot hidden"><b>?</b><b>?</b><b>?</b></div>
+      <p id="setupMsg" class="setup-msg"></p>
+      <button id="btnClaim" class="big-btn">🎲 קבלו את המספר שלי</button>
+      <div id="profileForm" class="hidden">
+        <label class="fld">איך קוראים לך?<input id="inName" maxlength="20" autocomplete="off" placeholder="השם שלך"></label>
+        <div class="fld">בחרו דמות:</div>
+        <div id="avatarPick" class="avatar-pick"></div>
+        <button id="btnStart" class="big-btn">יאללה, מתחילים! 🚀</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- מסך הבית -->
+  <section id="home" class="screen hidden">
+    <header class="topbar">
+      <div class="brand-sm"><span class="logo-bubble sm">💬</span> ארקי-צ'אט</div>
+      <span id="netDot" class="net-dot" title="חיבור"></span>
+    </header>
+    <div class="me-card" id="meCard">
+      <div class="me-av" id="meAv"></div>
+      <div class="me-info">
+        <div class="me-name" id="meName"></div>
+        <div class="me-label">המספר שלי</div>
+      </div>
+      <div class="me-num" id="meNum"></div>
+      <button class="icon-btn share" id="btnShare" title="לשתף את המספר">📤</button>
+    </div>
+    <nav class="tabs">
+      <button class="tab on" data-tab="chats">💬 שיחות</button>
+      <button class="tab" data-tab="contacts">📒 אנשי קשר</button>
+    </nav>
+    <div class="list" id="list"></div>
+    <button class="fab" id="btnAdd" title="מספר חדש">➕</button>
+  </section>
+
+  <!-- מסך צ'אט -->
+  <section id="chat" class="screen hidden">
+    <header class="chatbar">
+      <button class="icon-btn" id="btnBack" title="חזרה">➜</button>
+      <div class="av" id="chatAv"></div>
+      <div class="chat-who">
+        <div class="chat-name" id="chatName"></div>
+        <div class="chat-num" id="chatNum"></div>
+      </div>
+      <button class="icon-btn call" id="btnVideo" title="שיחת וידאו">📹</button>
+      <button class="icon-btn" id="btnMenu" title="עוד">⋮</button>
+    </header>
+    <div class="menu hidden" id="chatMenu">
+      <button data-act="save">⭐ לשמור איש קשר</button>
+      <button data-act="rename">✏️ לשנות שם</button>
+      <button data-act="clear">🧹 לנקות את השיחה</button>
+      <button data-act="block">🚫 לחסום</button>
+    </div>
+    <div class="unknown-bar hidden" id="unknownBar">
+      <span>המספר הזה לא שמור אצלך</span>
+      <button id="btnSaveUnknown">⭐ לשמור</button>
+      <button id="btnBlockUnknown" class="ghost">🚫 לחסום</button>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <footer class="composer" id="composer">
+      <textarea id="inMsg" rows="1" maxlength="1000" placeholder="כתבו הודעה..."></textarea>
+      <button class="send-btn" id="btnSend" title="לשלוח">🎤</button>
+    </footer>
+    <footer class="recbar hidden" id="recbar">
+      <button class="icon-btn" id="btnRecCancel" title="למחוק">🗑️</button>
+      <span class="rec-dot"></span>
+      <span class="rec-time" id="recTime">0:00</span>
+      <div class="rec-wave" id="recWave"></div>
+      <button class="send-btn" id="btnRecSend" title="לשלוח">➤</button>
+    </footer>
+  </section>
+
+  <!-- שיחת וידאו -->
+  <section id="call" class="screen call-screen hidden">
+    <video id="vRemote" autoplay playsinline></video>
+    <video id="vLocal" autoplay playsinline muted></video>
+    <div class="call-top">
+      <div class="call-av" id="callAv"></div>
+      <div class="call-name" id="callName"></div>
+      <div class="call-status" id="callStatus"></div>
+    </div>
+    <div class="call-ctrls" id="ctrlsActive">
+      <button class="cbtn" id="btnMute" title="מיקרופון">🎙️</button>
+      <button class="cbtn" id="btnCam" title="מצלמה">📷</button>
+      <button class="cbtn" id="btnFlip" title="להחליף מצלמה">🔄</button>
+      <button class="cbtn red" id="btnHang" title="לנתק">📞</button>
+    </div>
+    <div class="call-ctrls hidden" id="ctrlsIncoming">
+      <button class="cbtn red big" id="btnDecline" title="לדחות">📞</button>
+      <button class="cbtn green big" id="btnAccept" title="לענות">📹</button>
+    </div>
+  </section>
+
+  <!-- חלון: מספר חדש -->
+  <div class="modal hidden" id="addModal">
+    <div class="sheet">
+      <h2 id="addTitle">📒 איש קשר חדש</h2>
+      <div class="dial-display" id="dialDisplay"><b></b><b></b><b></b></div>
+      <div class="dialpad" id="dialpad"></div>
+      <label class="fld">שם:<input id="inContactName" maxlength="20" autocomplete="off" placeholder="למשל: יואב"></label>
+      <p class="err" id="addErr"></p>
+      <div class="sheet-btns">
+        <button class="big-btn" id="btnAddSave">⭐ לשמור</button>
+        <button class="big-btn ghost" id="btnAddCancel">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+</div>
+<script src="js/vendor/peerjs.min.js"></script>
+<script src="js/app.js?v=2"></script>
+</body>
+</html>
