@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div id="app">
@@ -34,7 +34,10 @@
   <section id="home" class="screen hidden">
     <header class="topbar">
       <div class="brand-sm"><span class="logo-bubble sm">💬</span> ארקי-צ'אט</div>
-      <span id="netDot" class="net-dot" title="חיבור"></span>
+      <div class="top-r">
+        <span id="netDot" class="net-dot" title="חיבור"></span>
+        <button class="icon-btn gear" id="btnSettings" title="הגדרות">⚙️</button>
+      </div>
     </header>
     <div class="me-card" id="meCard">
       <div class="me-av" id="meAv"></div>
@@ -126,9 +129,33 @@
     </div>
   </div>
 
+  <!-- חלון: הגדרות -->
+  <div class="modal hidden" id="setModal">
+    <div class="sheet">
+      <h2>⚙️ הגדרות</h2>
+      <div class="set-pic">
+        <div class="set-av" id="setAv"></div>
+        <div class="set-pic-btns">
+          <button class="big-btn" id="btnPickPic">📷 תמונה מהמכשיר</button>
+          <button class="big-btn ghost hidden" id="btnDelPic">🗑️ להוריד את התמונה</button>
+        </div>
+      </div>
+      <input type="file" id="inPic" accept="image/*" class="hidden">
+      <label class="fld">השם שלי:<input id="inSetName" maxlength="20" autocomplete="off"></label>
+      <div class="fld">או דמות (כשאין תמונה):</div>
+      <div id="setAvatarPick" class="avatar-pick"></div>
+      <p class="set-num">המספר שלי: <span class="pill-num" id="setNum"></span></p>
+      <p class="err" id="setErr"></p>
+      <div class="sheet-btns">
+        <button class="big-btn" id="btnSetSave">💾 לשמור</button>
+        <button class="big-btn ghost" id="btnSetCancel">ביטול</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast hidden" id="toast"></div>
 </div>
 <script src="js/vendor/peerjs.min.js"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>
