@@ -939,6 +939,21 @@
     // הקלטות שלא ירדו עדיין
     Object.entries(S.chats).forEach(([n, c]) => c.msgs.forEach(m => { if (m.k === 'voice' && !m.me && !m.ok && !m.lost && m.url) fetchVoice(n, m); if (m.st === 'sending' || m.st === 'checking') m.st = 'fail'; }));
   }
+  /* עדכון אוטומטי: הדפדפן שומר את הדף בזיכרון, אז בודקים בשרת אם יש גרסה חדשה וטוענים אותה */
+  const APP_V = +(([...document.scripts].map(s => s.src).find(s => /app\.js\?v=\d+/.test(s)) || '').match(/v=(\d+)/) || [0, 0])[1];
+  async function checkUpdate() {
+    if (DEMO || LOCAL || location.protocol !== 'https:' || location.hostname.endsWith('.local')) return;
+    try {
+      const html = await (await fetch(location.pathname, { cache: 'reload' })).text();
+      const v = +((html.match(/app\.js\?v=(\d+)/) || [0, 0])[1]);
+      if (v > APP_V && sessionStorage.getItem('ac-upd') !== String(v)) {
+        sessionStorage.setItem('ac-upd', String(v));
+        saveNow(); location.reload();
+      }
+    } catch (e) { /* בלי אינטרנט - ננסה בפעם הבאה */ }
+  }
+  checkUpdate();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !call) checkUpdate(); });
   window.addEventListener('beforeunload', saveNow);
   window.addEventListener('pagehide', saveNow);
 
