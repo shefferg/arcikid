@@ -59,6 +59,11 @@
   }
   const nameOf = n => (S.contacts[n] && S.contacts[n].name) || (S.chats[n] && S.chats[n].name) || ('מספר ' + n);
   const avatarOf = n => (S.chats[n] && S.chats[n].avatar) || (S.contacts[n] && S.contacts[n].avatar) || '🙂';
+  const picOf = n => (S.chats[n] && S.chats[n].pic) || '';
+  // תוכן של עיגול דמות: תמונה אם יש, אחרת אימוג'י
+  const avInner = n => picOf(n) ? '<img alt="" src="' + picOf(n) + '">' : esc(avatarOf(n));
+  const meInner = () => S.me.pic ? '<img alt="" src="' + S.me.pic + '">' : esc(S.me.avatar);
+  function setAv(el, n) { el.innerHTML = avInner(n); el.style.background = colorOf(n); }
 
   /* הקלטות נשמרות ב-IndexedDB */
   const DB = (() => {
@@ -182,7 +187,12 @@
     if (!p || p.app !== 'ac' || !/^\d{3}$/.test(p.f) || p.f === S.me.num || S.blocked[p.f]) return;
     const chat = getChat(p.f);
     chat.name = clip(p.n, 20); if (AVATARS.includes(p.a)) chat.avatar = p.a;
-    const msg = { id: m.id, me: false, ts: (m.time || 0) * 1000 || Date.now(), k: p.k };
+    if (p.k === 'profile') { // תמונה / שם חדשים של החבר
+      if (p.pic === '') { chat.pic = ''; chat.pv = ''; }
+      else if (typeof p.pic === 'string' && p.pic.length < 6000 && /^[A-Za-z0-9+/=]+$/.test(p.pic)) { chat.pic = 'data:image/jpeg;base64,' + p.pic; chat.pv = clip(p.pv, 16); }
+      save(); refreshAll(p.f); return;
+    }
+    const msg ={ id: m.id, me: false, ts: (m.time || 0) * 1000 || Date.now(), k: p.k };
     if (p.k === 'text') msg.text = clip(p.t, 1000);
     else if (p.k === 'voice') {
       if (!m.attachment) return;
@@ -234,22 +244,72 @@
     }
     throw last;
   }
+  /* --- פרופיל (תמונה + שם) נשלח לחבר לפני ההודעה הראשונה, ושוב אחרי כל שינוי --- */
+  function profilePayload() { return payload('profile', { pic: S.me.pic ? S.me.pic.split(',')[1] : '', pv: S.me.pv || '' }); }
+  async function ensureProfile(num) {
+    const chat = getChat(num);
+    if ((chat.picSent || '') === (S.me.pv || '') && chat.nameSent === S.me.name) return;
+    try { await postNtfy(num, JSON.stringify(profilePayload())); chat.picSent = S.me.pv || ''; chat.nameSent = S.me.name; save(); } catch (e) { /* ננסה בהודעה הבאה */ }
+  }
+  function broadcastProfile() {
+    if (DEMO) return;
+    const nums = Object.keys(S.chats).filter(n => !S.blocked[n] && (S.contacts[n] || S.chats[n].msgs.length)).slice(0, 40);
+    nums.forEach((n, i) => setTimeout(() => ensureProfile(n), i * 400));
+  }
+
+  /* --- בדיקת ספאם: 3 שניות לפני שההודעה יוצאת --- */
+  const SPAM_WORDS = ['רובקס בחינם', 'רובקס חינם', 'free robux', 'זכית', 'הגרלה', 'פרס כספי', 'לחץ כאן', 'לחצו כאן', 'click here', 'קנו עכשיו', 'קנה עכשיו', 'מבצע מטורף',
+    'שלח את זה ל', 'שלחו את זה ל', 'תעביר את זה ל', 'תעבירו את זה ל', 'העבר את זה ל', 'אם לא תשלח', 'אם לא תעביר', 'עד 10 חברים', 'ל-10 חברים', 'ל10 חברים', 'giveaway', 'promo code', 'סיסמה שלך', 'הסיסמה שלך'];
+  function myRecent(ms, excludeId) {
+    const out = [], now = Date.now();
+    for (const [n, c] of Object.entries(S.chats)) for (const m of c.msgs) if (m.me && m.id !== excludeId && m.st !== 'spam' && now - m.ts < ms && (m.k === 'text' || m.k === 'voice')) out.push([n, m]);
+    return out;
+  }
+  function spamCheck(num, msg) {
+    if (myRecent(20000, msg.id).length >= 6) return 'יותר מדי הודעות ברצף. חכו רגע 🙂';
+    if (msg.k !== 'text') return '';
+    const t = msg.text.trim(), low = t.toLowerCase();
+    const same = myRecent(5 * 60000, msg.id).filter(([, m]) => m.k === 'text' && m.text.trim().toLowerCase() === low);
+    if (t.length > 3 && same.filter(([n]) => n === num).length >= 2) return 'אותה הודעה שוב ושוב';
+    if (t.length > 3 && new Set(same.map(([n]) => n).concat(num)).size >= 4) return 'אותה הודעה להרבה אנשים';
+    if (/(.)\1{14,}/u.test(t)) return 'יותר מדי אותיות שחוזרות';
+    const words = low.split(/\s+/).filter(Boolean);
+    if (words.length >= 8) { const cnt = {}; words.forEach(w => cnt[w] = (cnt[w] || 0) + 1); if (Math.max(...Object.values(cnt)) / words.length >= 0.6) return 'אותה מילה שוב ושוב'; }
+    const emo = t.match(/\p{Extended_Pictographic}/gu) || [];
+    if (emo.length > 30) return "יותר מדי אימוג'ים";
+    if (SPAM_WORDS.some(w => low.includes(w))) return 'נראה כמו פרסומת או הודעת שרשרת';
+    if (/(https?:\/\/|www\.)\S+/i.test(t) && /(free|robux|gift|prize|win|רובקס|מתנה|פרס|זכית|חינם|קוד)/i.test(t)) return 'קישור חשוד';
+    return '';
+  }
+  // מחזיר true אם אפשר לשלוח
+  async function guard(num, msg) {
+    msg.st = 'checking'; save(); if (curChat === num) renderMsgs();
+    await sleep(3000);
+    const why = spamCheck(num, msg);
+    if (why) { msg.st = 'spam'; msg.why = why; save(); if (curChat === num) renderMsgs(); SFX.hang(); toast('🚫 לא נשלח: ' + why, 3500); return false; }
+    msg.st = 'sending'; if (curChat === num) renderMsgs();
+    return true;
+  }
+
   async function sendText(num, text, old) {
     let t = text;
     while (new Blob([JSON.stringify(payload('text', { t }))]).size > 3900) t = t.slice(0, -20);
     const msg = old || { id: rid(), me: true, ts: Date.now(), k: 'text', text: t };
-    msg.st = 'sending';
-    if (!old) addMsg(num, msg); else renderMsgs();
+    if (!old) { msg.st = 'checking'; addMsg(num, msg); if (!(await guard(num, msg))) return; }
+    msg.st = 'sending'; renderMsgs();
     if (DEMO) { msg.st = 'sent'; renderMsgs(); return; }
+    await ensureProfile(num);
     try { await postNtfy(num, JSON.stringify(payload('text', { t: msg.text }))); msg.st = 'sent'; SFX.sent(); }
     catch (e) { msg.st = 'fail'; toast('ההודעה לא נשלחה. נגעו בה כדי לנסות שוב'); }
     save(); if (curChat === num) renderMsgs();
   }
   async function sendVoice(num, blob, dur) {
-    const msg = { id: rid(), me: true, ts: Date.now(), k: 'voice', dur, st: 'sending' };
+    const msg = { id: rid(), me: true, ts: Date.now(), k: 'voice', dur, st: 'checking' };
     try { await DB.put(msg.id, blob); msg.ok = true; } catch (e) { /* */ }
     addMsg(num, msg);
+    if (!(await guard(num, msg))) return;
     if (DEMO) { msg.st = 'sent'; renderMsgs(); return; }
+    await ensureProfile(num);
     await uploadVoice(num, msg, blob);
   }
   async function uploadVoice(num, msg, blob) {
@@ -315,13 +375,13 @@
 
   /* --- בית --- */
   function renderMe() {
-    $('#meAv').textContent = S.me.avatar; $('#meAv').style.background = colorOf(S.me.num) + '55';
+    $('#meAv').innerHTML = meInner(); $('#meAv').style.background = colorOf(S.me.num) + '55';
     $('#meName').textContent = S.me.name;
     $('#meNum').innerHTML = numTiles(S.me.num);
   }
   document.querySelectorAll('.tab').forEach(t => t.onclick = () => { curTab = t.dataset.tab; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t)); renderList(); });
 
-  function avHtml(n, cls) { return '<div class="av ' + (cls || '') + '" style="background:' + colorOf(n) + '">' + esc(avatarOf(n)) + '</div>'; }
+  function avHtml(n, cls) { return '<div class="av ' + (cls || '') + '" style="background:' + colorOf(n) + '">' + avInner(n) + '</div>'; }
   function lastText(m) {
     if (!m) return '';
     if (m.k === 'voice') return '🎤 הקלטה ' + fmtDur(m.dur || 0);
@@ -422,7 +482,7 @@
   }
   function renderChatHead() {
     const n = curChat;
-    $('#chatAv').textContent = avatarOf(n); $('#chatAv').style.background = colorOf(n);
+    setAv($('#chatAv'), n);
     $('#chatName').textContent = nameOf(n); $('#chatNum').textContent = 'מספר ' + n;
     const known = !!S.contacts[n];
     $('#unknownBar').classList.toggle('hidden', known);
@@ -440,20 +500,21 @@
     const box = $('#msgs'), c = getChat(curChat);
     const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
     let html = '', lastDay = '';
-    if (!c.msgs.length) html = '<div class="empty"><span class="big">' + esc(avatarOf(curChat)) + '</span>תגידו שלום ל' + esc(nameOf(curChat)) + '!<br>אפשר לכתוב, להקליט 🎤 או להתקשר 📹</div>';
+    if (!c.msgs.length) html = '<div class="empty"><span class="big' + (picOf(curChat) ? ' pic' : '') + '">' + avInner(curChat) + '</span>תגידו שלום ל' + esc(nameOf(curChat)) + '!<br>אפשר לכתוב, להקליט 🎤 או להתקשר 📹</div>';
     c.msgs.forEach(m => {
       const d = dayLabel(m.ts); if (d !== lastDay) { html += '<div class="day">' + d + '</div>'; lastDay = d; }
-      const st = m.me ? (m.st === 'sending' ? '🕓' : m.st === 'fail' ? '❗' : '✓') : '';
+      const st = m.me ? ({ checking: '🛡️ בודק…', sending: '🕓', fail: '❗', spam: '🚫' }[m.st] || '✓') : '';
       const meta = '<div class="meta"><span>' + fmtTime(m.ts) + '</span>' + (st ? '<span>' + st + '</span>' : '') + '</div>';
       if (m.k === 'missed') { html += '<div class="b sys missed">📵 ' + (m.me ? 'התקשרת ולא ענו' : 'שיחה שלא נענתה מ' + esc(nameOf(curChat))) + ' · ' + fmtTime(m.ts) + '</div>'; return; }
       if (m.k === 'call') { html += '<div class="b sys">📹 שיחת וידאו' + (m.dur ? ' · ' + fmtDur(m.dur) : '') + ' · ' + fmtTime(m.ts) + '</div>'; return; }
-      const cls = 'b ' + (m.me ? 'me' : 'them') + (m.st === 'fail' ? ' fail' : '');
+      const cls = 'b ' + (m.me ? 'me' : 'them') + (m.st === 'fail' ? ' fail' : '') + (m.st === 'spam' ? ' spam' : '') + (m.st === 'checking' ? ' checking' : '');
+      const note = m.st === 'spam' ? '<span class="spam-note">🚫 לא נשלח – ' + esc(m.why || 'נראה כמו ספאם') + '</span>' : '';
       if (m.k === 'voice') {
         const icon = m.lost ? '⌛' : (!m.ok ? '⏬' : (playing && playing.id === m.id ? '⏸' : '▶'));
         html += '<div class="' + cls + '" data-id="' + m.id + '"><div class="voice"><button class="play" data-play="' + m.id + '">' + icon + '</button><div class="wave">' +
-          waveBars(m.id, 26) + '</div><span class="vdur">' + (m.lost ? 'פג תוקף' : fmtDur(m.dur || 0)) + '</span></div>' + meta + '</div>';
+          waveBars(m.id, 26) + '</div><span class="vdur">' + (m.lost ? 'פג תוקף' : fmtDur(m.dur || 0)) + '</span></div>' + note + meta + '</div>';
       } else {
-        html += '<div class="' + cls + '" data-id="' + m.id + '">' + esc(m.text) + meta + '</div>';
+        html += '<div class="' + cls + '" data-id="' + m.id + '">' + esc(m.text) + note + meta + '</div>';
       }
     });
     box.innerHTML = html;
@@ -613,7 +674,7 @@
   }
   function callUI(num, status, incoming) {
     const sc = $('#call'); sc.classList.remove('hidden', 'live'); awake(true);
-    $('#callAv').textContent = avatarOf(num); $('#callAv').style.background = colorOf(num);
+    setAv($('#callAv'), num);
     $('#callName').textContent = nameOf(num); $('#callStatus').textContent = status;
     $('#ctrlsIncoming').classList.toggle('hidden', !incoming); $('#ctrlsActive').classList.toggle('hidden', !!incoming);
     $('#vRemote').srcObject = null; $('#vLocal').srcObject = null; $('#vLocal').classList.add('hidden');
@@ -743,10 +804,76 @@
     if (curScreen === 'chat' && curChat === c.num) renderMsgs(true);
   }
 
+  /* ---------------- הגדרות: תמונה, שם, דמות ---------------- */
+  function refreshAll(n) {
+    if (curScreen === 'home') { renderMe(); renderList(); }
+    if (curScreen === 'chat' && (!n || curChat === n)) { renderChatHead(); renderMsgs(); }
+  }
+  let draft = null; // { name, avatar, pic }
+  function openSettings() {
+    draft = { name: S.me.name, avatar: S.me.avatar, pic: S.me.pic || '' };
+    $('#inSetName').value = draft.name; $('#setNum').textContent = S.me.num; $('#setErr').textContent = '';
+    renderSetDraft(); $('#setModal').classList.remove('hidden');
+  }
+  function closeSettings() { $('#setModal').classList.add('hidden'); draft = null; }
+  function renderSetDraft() {
+    const av = $('#setAv');
+    av.innerHTML = draft.pic ? '<img alt="" src="' + draft.pic + '">' : esc(draft.avatar);
+    av.style.background = colorOf(S.me.num);
+    $('#btnDelPic').classList.toggle('hidden', !draft.pic);
+    const box = $('#setAvatarPick'); box.innerHTML = '';
+    AVATARS.forEach(a => {
+      const b = document.createElement('button'); b.textContent = a; b.className = a === draft.avatar && !draft.pic ? 'on' : '';
+      b.onclick = () => { draft.avatar = a; draft.pic = ''; SFX.tick(); renderSetDraft(); };
+      box.appendChild(b);
+    });
+  }
+  // תמונה מהמכשיר -> ריבוע קטן (96x96, JPEG) שנכנס בהודעה אחת
+  function loadPicture(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const s = Math.min(img.naturalWidth, img.naturalHeight); if (!s) return rej(new Error('empty'));
+        const cv = document.createElement('canvas'); cv.width = cv.height = 96;
+        const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
+        g.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 96, 96);
+        let q = 0.85, d = cv.toDataURL('image/jpeg', q);
+        while (d.length > 3200 && q > 0.3) { q -= 0.08; d = cv.toDataURL('image/jpeg', q); }
+        if (d.length > 3200) { cv.width = cv.height = 72; cv.getContext('2d').drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 72, 72); d = cv.toDataURL('image/jpeg', 0.5); }
+        res(d);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+      img.src = url;
+    });
+  }
+  $('#btnSettings').onclick = openSettings;
+  $('#meAv').onclick = openSettings;
+  $('#btnSetCancel').onclick = closeSettings;
+  $('#setModal').onclick = e => { if (e.target.id === 'setModal') closeSettings(); };
+  $('#btnPickPic').onclick = () => { $('#inPic').value = ''; $('#inPic').click(); };
+  $('#inPic').onchange = async () => {
+    const f = $('#inPic').files[0]; if (!f || !draft) return;
+    try { draft.pic = await loadPicture(f); SFX.win(); renderSetDraft(); }
+    catch (e) { $('#setErr').textContent = 'לא הצלחתי לפתוח את התמונה הזאת 😕'; }
+  };
+  $('#btnDelPic').onclick = () => { draft.pic = ''; SFX.pop(); renderSetDraft(); };
+  $('#btnSetSave').onclick = () => {
+    const name = $('#inSetName').value.trim();
+    if (!name) { $('#setErr').textContent = 'כתבו שם 🙂'; $('#inSetName').focus(); return; }
+    const changedPic = (draft.pic || '') !== (S.me.pic || '');
+    S.me.name = clip(name, 20); S.me.avatar = draft.avatar; S.me.pic = draft.pic || '';
+    if (changedPic) S.me.pv = S.me.pic ? Date.now().toString(36) : '';
+    saveNow(); closeSettings(); renderMe(); SFX.win(); toast('💾 נשמר! החברים שלך יראו את השינוי');
+    broadcastProfile();
+  };
+  $('#inSetName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btnSetSave').click(); });
+
   /* ---------------- כפתור חזרה (אנדרואיד) ---------------- */
   window.AC = {
     back() {
       if (call) { $('#btnHang').click(); return true; }
+      if (!$('#setModal').classList.contains('hidden')) { closeSettings(); return true; }
       if (!$('#addModal').classList.contains('hidden')) { closeAdd(); return true; }
       if (rec) { cancelRec(); return true; }
       if (curScreen === 'chat') { goHome(); return true; }
@@ -770,7 +897,9 @@
       { id: 'd5', me: true, ts: now - 12 * m, k: 'voice', dur: 7, ok: true, st: 'sent' },
       { id: 'd6', me: false, ts: now - 3 * m, k: 'text', text: 'נפגשים מחר בפארק? 🌳⚽' }
     ], 1);
-    mk('862', '🐯', [{ id: 'e1', me: false, ts: now - 90 * m, k: 'text', text: 'ראית את המשחק החדש באתר?' }, { id: 'e2', me: true, ts: now - 80 * m, k: 'text', text: 'כן! הוא מטורף 🐉', st: 'sent' }]);
+    mk('862', '🐯', [{ id: 'e1', me: false, ts: now - 90 * m, k: 'text', text: 'ראית את המשחק החדש באתר?' }, { id: 'e2', me: true, ts: now - 80 * m, k: 'text', text: 'כן! הוא מטורף 🐉', st: 'sent' },
+      { id: 'e3', me: true, ts: now - 6 * m, k: 'text', text: 'תשלחו את זה ל-10 חברים או שיקרה משהו רע!!!', st: 'spam', why: 'נראה כמו פרסומת או הודעת שרשרת' },
+      { id: 'e4', me: true, ts: now - 1 * m, k: 'text', text: 'בא לך לשחק אחרי בית הספר? ⚽', st: 'checking' }]);
     mk('540', '🦉', [{ id: 'f1', me: false, ts: now - 26 * 60 * m, k: 'voice', dur: 21, ok: true }], 0);
     mk('193', '🐸', [{ id: 'g1', me: false, ts: now - 30 * 60 * m, k: 'missed' }], 0);
     S.chats['708'] = { name: 'דני', avatar: '🐲', unread: 2, msgs: [{ id: 'h1', me: false, ts: now - 20 * m, k: 'text', text: 'היי, קיבלתי את המספר שלך מאורי!' }], last: now - 20 * m };
@@ -785,6 +914,8 @@
     if (sc === 'contacts') document.querySelector('.tab[data-tab=contacts]').click();
     if (sc === 'add') { openAdd(); dial = '86'; renderDial(); $('#inContactName').value = 'יואב'; }
     if (sc === 'chat') openChat('315');
+    if (sc === 'spam') openChat('862');
+    if (sc === 'settings') openSettings();
     if (sc === 'call' || sc === 'incoming') {
       openChat('315'); call = { num: '315', dir: 'in', state: 'x' };
       callUI('315', sc === 'incoming' ? 'רוצה לדבר איתך בווידאו! 📹' : '🟢 2:14', sc === 'incoming');
@@ -806,7 +937,7 @@
     show('home'); renderMe(); renderList(); updateTitle(); setNet(false);
     listen(); initPeer();
     // הקלטות שלא ירדו עדיין
-    Object.entries(S.chats).forEach(([n, c]) => c.msgs.forEach(m => { if (m.k === 'voice' && !m.me && !m.ok && !m.lost && m.url) fetchVoice(n, m); if (m.st === 'sending') m.st = 'fail'; }));
+    Object.entries(S.chats).forEach(([n, c]) => c.msgs.forEach(m => { if (m.k === 'voice' && !m.me && !m.ok && !m.lost && m.url) fetchVoice(n, m); if (m.st === 'sending' || m.st === 'checking') m.st = 'fail'; }));
   }
   window.addEventListener('beforeunload', saveNow);
   window.addEventListener('pagehide', saveNow);
