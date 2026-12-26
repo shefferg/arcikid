@@ -3,6 +3,13 @@
 // ARCIKID_GAMES: downloaded to Windows. Page: games/<id>/ with index.html and img/.
 window.ARCIKID_WEB_GAMES = [
   {
+    id: "golden-bowl",
+    name: "Golden Bowl",
+    cover: "games/golden-bowl/img/cover.jpg?v=1.1",
+    blurb: "חדש! כדורגל בתלת-ממד ישר בדפדפן: בונים קבוצה, מחלקים 100 נקודות, קונים שחקנים ורובוטים שעפים, וכובשים גולים. במחשב, בטלפון או בטאבלט.",
+    tags: ["דפדפן", "טלפון וטאבלט", "כדורגל", "גילאי 7-12"],
+  },
+  {
     id: "moshe-day",
     name: "היום של משה",
     cover: "games/moshe-day/img/cover.jpg?v=1.0.1",
@@ -41,7 +48,7 @@ window.ARCIKID_GAMES = [
   {
     id: "golden-bowl",
     name: "Golden Bowl",
-    cover: "games/golden-bowl/img/cover.jpg?v=1.0",
+    cover: "games/golden-bowl/img/cover.jpg?v=1.1",
     blurb: "חדש! כדורגל בתלת-ממד: נותנים שמות לקבוצה, מחלקים 100 נקודות, מרוויחים מטבעות וקונים שחקנים ב-11 רמות - ואפילו רובוטים שעפים מעל היריבים!",
     tags: ["Windows", "שחקן אחד", "כדורגל", "גילאי 7-12"],
   },
