@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+<title>Golden Bowl</title>
+<style>
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#0b1030; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
+  #unity-canvas { width:100%; height:100%; display:block; background:#0b1030; touch-action:none; outline:none; }
+  #loading { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font:20px Arial, sans-serif; gap:18px; text-align:center; background:radial-gradient(circle,#24479c,#0b1030); }
+  #loading h1 { margin:0; font-size:min(72px,14vw); color:#ffc63a; text-shadow:3px 4px 0 #0a1440; }
+  #bar { width:min(420px,70vw); height:18px; border-radius:9px; background:#fff3; overflow:hidden; border:2px solid #ffc63a; }
+  #fill { width:0%; height:100%; background:linear-gradient(90deg,#ff9a1a,#ffe27a); }
+  #rotate { display:none; position:fixed; inset:0; z-index:10; background:#0b1030f2; color:#fff; font:24px Arial, sans-serif; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; padding:20px; }
+  #rotate b { font-size:64px; }
+  @media (orientation: portrait) and (pointer: coarse) { #rotate { display:flex; } }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="loading"><h1 dir="ltr">Golden Bowl ⚽</h1><div id="bar"><div id="fill"></div></div><div id="msg">השחקנים עולים לדשא...</div></div>
+<div id="rotate"><b>📱↻</b><div>סובבו את הטלפון לרוחב כדי לשחק</div></div>
+<script src="Build/WebGL.loader.js?v=1.1.0"></script>
+<script>
+  var canvas = document.getElementById('unity-canvas');
+  createUnityInstance(canvas, { dataUrl: 'Build/WebGL.data.unityweb?v=1.1.0', frameworkUrl: 'Build/WebGL.framework.js.unityweb?v=1.1.0', codeUrl: 'Build/WebGL.wasm.unityweb?v=1.1.0', streamingAssetsUrl: 'StreamingAssets', companyName: 'ArciKid', productName: 'GoldenBowl', productVersion: '1.1.0' },
+    function (p) { document.getElementById('fill').style.width = (p * 100) + '%'; })
+  .then(function (u) { window.unity = u; document.getElementById('loading').style.display = 'none'; canvas.focus(); })
+  .catch(function (e) { document.getElementById('msg').textContent = 'המשחק לא נטען במכשיר הזה. אפשר להוריד אותו למחשב מהאתר. (' + e + ')'; });
+  canvas.addEventListener('pointerdown', function () { canvas.focus(); });
+</script>
+</body>
+</html>
