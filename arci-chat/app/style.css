@@ -25,7 +25,7 @@ input, textarea { font: inherit; color: inherit; }
 .screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
 
 /* ---------- setup ---------- */
-#setup { overflow-y: auto; }
+#setup, #newnum, #notice { overflow-y: auto; }
 .setup-inner { margin: auto; padding: 28px 22px 40px; text-align: center; width: 100%; }
 .logo-big { display: flex; justify-content: center; margin-bottom: 6px; }
 .logo-bubble {
@@ -229,3 +229,33 @@ input, textarea { font: inherit; color: inherit; }
 .b.spam { background: rgba(255,77,109,.18) !important; border: 1px dashed var(--red); text-decoration: line-through; text-decoration-color: rgba(255,120,140,.7); }
 .b.spam .voice { opacity: .5; }
 .spam-note { display: block; text-decoration: none; font-size: 13px; color: #ffb3c1; margin-top: 4px; white-space: normal; }
+
+/* ---------- גרסה 2: מספר ארוך, חברים, המתנה ---------- */
+.num5 { direction: ltr; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.num5 b { padding: 5px 8px; font-size: 18px; font-weight: 800; letter-spacing: 1px; border-radius: 9px; background: #fff; color: #2a1a7a;
+  box-shadow: inset 0 -3px 0 rgba(42,26,122,.2); font-variant-numeric: tabular-nums; }
+.num5.big { margin: 12px 0 6px; gap: 8px; }
+.num5.big b { padding: 9px 10px; font-size: 22px; border-radius: 12px; }
+.num5.rolling b { opacity: .75; }
+.num5.done b { animation: pop .5s cubic-bezier(.2,1.6,.4,1) both; }
+.me-card { flex-wrap: wrap; }
+.me-card .num5 { width: 100%; }
+@media (max-width: 400px) { .num5 b { font-size: 16px; padding: 5px 6px; } .num5.big b { font-size: 19px; padding: 8px 7px; } }
+.new-title { font-size: 30px; margin: 14px 0 8px; }
+.stack-btns { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.num-in { direction: ltr; text-align: center; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+.num-count { min-height: 20px; margin: 0; text-align: center; color: var(--dim); font-size: 15px; }
+.num-count.good { color: #7ef0b0; }
+.check { display: flex; align-items: center; gap: 12px; margin: 14px 0 4px; padding: 12px 14px; border-radius: 14px; background: var(--card); font-size: 17px; cursor: pointer; }
+.check input { width: 26px; height: 26px; flex: none; accent-color: var(--acc); }
+.ask-card { margin: 4px 4px 12px; padding: 14px 16px; border-radius: 18px; background: rgba(255,209,102,.16); border: 1px solid rgba(255,209,102,.35); font-size: 17px; line-height: 1.5; }
+.ask-card b { display: block; font-size: 19px; }
+.ask-btns { display: flex; gap: 10px; margin-top: 12px; }
+.ask-btns .big-btn { flex: 1; padding: 12px 8px; font-size: 17px; }
+.remind { margin: 14px 4px 6px; color: var(--dim); font-size: 15px; }
+.remind-row { opacity: .8; }
+.waitbar { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; padding: 14px 16px calc(16px + var(--safe-b)); background: rgba(10,6,40,.5); border-top: 1px solid var(--line); font-size: 16px; line-height: 1.5; }
+.waitbar .big-btn { padding: 11px 20px; font-size: 17px; }
+.icon-btn:disabled { opacity: .35; filter: grayscale(1); }
+.chat-num { direction: ltr; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pill-num { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
