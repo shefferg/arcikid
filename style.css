@@ -144,6 +144,8 @@ a.game-card:hover { transform: translateY(-6px) rotate(-0.5deg); box-shadow: 0 1
 .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #a3226d; }
 .btn svg { width: 26px; height: 26px; }
 .btn-note { font-size: 0.95rem; opacity: 0.9; margin-top: 14px; }
+.share-box { text-align: center; margin-top: 28px; }
+.share-box p { margin: 0 0 14px; font-size: 1.1rem; font-weight: 700; }
 
 /* ---------- Game page ---------- */
 .game-hero {
