@@ -23,9 +23,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=share1">
+  <link rel="stylesheet" href="style.css?v=look1">
 </head>
-<body>
+<body class="home">
   <header class="topbar">
     <div class="wrap">
       <a class="brand" href="./" dir="ltr">
@@ -56,6 +56,15 @@
     <div class="wrap">
       <h1 dir="ltr">ArciKid</h1>
       <p>משחקים צבעוניים ומשוגעים - להורדה למחשב, או לשחק ישר בדפדפן!</p>
+      <div class="hero-actions">
+        <a class="btn btn-play" href="#web-games">▶ שחקו עכשיו</a>
+        <a class="btn btn-ghost" href="#games">⬇ להורדה למחשב</a>
+      </div>
+      <div class="hero-shots" dir="ltr">
+        <a href="web/arcistar/"><img src="games/arcistar/img/cover.jpg?v=1.3" alt="ArciStar"></a>
+        <a href="web/dragon-arena/"><img src="games/dragon-arena/img/cover.jpg" alt="זירת הדרקונים"></a>
+        <a href="web/mixed-team/"><img src="games/mixed-team/img/cover.jpg" alt="צוות מעורבב - גורי על"></a>
+      </div>
     </div>
   </div>
 
@@ -144,20 +153,21 @@
     document.getElementById("year").textContent = new Date().getFullYear();
     const grid = document.getElementById("games-grid");
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const card = (g, href, badge) => {
+    const card = (g, href, web) => {
       const a = document.createElement("a");
       a.className = "game-card";
       a.href = href;
-      a.innerHTML = (badge ? '<span class="badge">' + badge + '</span>' : "") +
+      a.innerHTML =
         '<img src="' + esc(g.cover) + '" alt="' + esc(g.name) + '" loading="lazy">' +
         '<div class="body"><h3 dir="ltr" style="text-align:right">' + esc(g.name) + '</h3>' +
         '<p>' + esc(g.blurb) + '</p>' +
-        '<div class="tags">' + g.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join("") + '</div></div>';
+        '<div class="tags">' + g.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join("") + '</div>' +
+        (web ? '<span class="card-go play">▶ שחקו עכשיו</span>' : '<span class="card-go">לעמוד המשחק</span>') + '</div>';
       return a;
     };
     const webGrid = document.getElementById("web-grid");
-    for (const g of window.ARCIKID_WEB_GAMES || []) webGrid.appendChild(card(g, "web/" + g.id + "/", "▶ לשחק עכשיו"));
-    for (const g of window.ARCIKID_GAMES) grid.appendChild(card(g, "games/" + g.id + "/", ""));
+    for (const g of window.ARCIKID_WEB_GAMES || []) webGrid.appendChild(card(g, "web/" + g.id + "/", true));
+    for (const g of window.ARCIKID_GAMES) grid.appendChild(card(g, "games/" + g.id + "/", false));
     const soon = document.createElement("div");
     soon.className = "game-card soon";
     soon.innerHTML = '<div><div class="big">🚧</div><h3>עוד משחקים בדרך...</h3><p>תחזרו בקרוב!</p></div>';
