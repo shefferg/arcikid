@@ -2,23 +2,34 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://ntfy.adminforge.de https://ntfy.envs.net; manifest-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1b1446">
 <title>ארקי-צ'אט</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div id="app">
-  <!-- הרשמה: מקבלים מספר -->
-  <section id="setup" class="screen">
+  <!-- הודעה על כל המסך (חלון נוסף, תקלה) -->
+  <section id="notice" class="screen hidden">
     <div class="setup-inner">
       <div class="logo-big"><span class="logo-bubble">💬</span></div>
       <h1 class="brand">ארקי-צ'אט</h1>
-      <p class="tag">כל אחד מקבל מספר משלו של 3 ספרות.<br>שומרים מספרים של חברים, ומדברים בהודעות, בהקלטות ובשיחות וידאו!</p>
-      <div id="slot" class="slot hidden"><b>?</b><b>?</b><b>?</b></div>
+      <p class="tag" id="noticeText"></p>
+    </div>
+  </section>
+
+  <!-- הרשמה: מקבלים מספר -->
+  <section id="setup" class="screen hidden">
+    <div class="setup-inner">
+      <div class="logo-big"><span class="logo-bubble">💬</span></div>
+      <h1 class="brand">ארקי-צ'אט</h1>
+      <p class="tag">כל אחד מקבל מספר סודי וארוך משלו.<br>מדברים רק עם חברים שהוספתם, ורק אחרי שגם הם הוסיפו אתכם!</p>
+      <div id="slot" class="num5 big hidden"></div>
       <p id="setupMsg" class="setup-msg"></p>
       <button id="btnClaim" class="big-btn">🎲 קבלו את המספר שלי</button>
       <div id="profileForm" class="hidden">
@@ -26,6 +37,21 @@
         <div class="fld">בחרו דמות:</div>
         <div id="avatarPick" class="avatar-pick"></div>
         <button id="btnStart" class="big-btn">יאללה, מתחילים! 🚀</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- קיבלת מספר חדש -->
+  <section id="newnum" class="screen hidden">
+    <div class="setup-inner">
+      <div class="logo-big"><span class="logo-bubble">🔐</span></div>
+      <h2 class="new-title">קיבלת מספר חדש ובטוח</h2>
+      <p class="tag" id="newWhy"></p>
+      <div id="newNumBox" class="num5 big"></div>
+      <p class="setup-msg">שלחו אותו לחברים</p>
+      <div class="stack-btns">
+        <button id="btnNewShare" class="big-btn">📤 לשלוח לחברים</button>
+        <button id="btnNewOk" class="big-btn ghost">הבנתי, ממשיכים</button>
       </div>
     </div>
   </section>
@@ -45,15 +71,15 @@
         <div class="me-name" id="meName"></div>
         <div class="me-label">המספר שלי</div>
       </div>
-      <div class="me-num" id="meNum"></div>
       <button class="icon-btn share" id="btnShare" title="לשתף את המספר">📤</button>
+      <div class="num5" id="meNum"></div>
     </div>
     <nav class="tabs">
       <button class="tab on" data-tab="chats">💬 שיחות</button>
-      <button class="tab" data-tab="contacts">📒 אנשי קשר</button>
+      <button class="tab" data-tab="contacts">📒 חברים</button>
     </nav>
     <div class="list" id="list"></div>
-    <button class="fab" id="btnAdd" title="מספר חדש">➕</button>
+    <button class="fab" id="btnAdd" title="חבר חדש">➕</button>
   </section>
 
   <!-- מסך צ'אט -->
@@ -69,17 +95,15 @@
       <button class="icon-btn" id="btnMenu" title="עוד">⋮</button>
     </header>
     <div class="menu hidden" id="chatMenu">
-      <button data-act="save">⭐ לשמור איש קשר</button>
       <button data-act="rename">✏️ לשנות שם</button>
       <button data-act="clear">🧹 לנקות את השיחה</button>
       <button data-act="block">🚫 לחסום</button>
     </div>
-    <div class="unknown-bar hidden" id="unknownBar">
-      <span>המספר הזה לא שמור אצלך</span>
-      <button id="btnSaveUnknown">⭐ לשמור</button>
-      <button id="btnBlockUnknown" class="ghost">🚫 לחסום</button>
-    </div>
     <div class="msgs" id="msgs"></div>
+    <footer class="waitbar hidden" id="waitbar">
+      <span id="waitText"></span>
+      <button class="big-btn" id="btnWaitShare">📤 לשלוח את המספר שלי</button>
+    </footer>
     <footer class="composer" id="composer">
       <textarea id="inMsg" rows="1" maxlength="1000" placeholder="כתבו הודעה..."></textarea>
       <button class="send-btn" id="btnSend" title="לשלוח">🎤</button>
@@ -114,13 +138,16 @@
     </div>
   </section>
 
-  <!-- חלון: מספר חדש -->
+  <!-- חלון: חבר חדש / שינוי שם -->
   <div class="modal hidden" id="addModal">
     <div class="sheet">
-      <h2 id="addTitle">📒 איש קשר חדש</h2>
-      <div class="dial-display" id="dialDisplay"><b></b><b></b><b></b></div>
-      <div class="dialpad" id="dialpad"></div>
+      <h2 id="addTitle">📒 חבר חדש</h2>
+      <div id="addNumPart">
+        <label class="fld">המספר של החבר (אפשר להדביק את כל ההודעה שקיבלתם):<input id="inNum" class="num-in" inputmode="numeric" maxlength="600" autocomplete="off" placeholder="0000 0000 0000 0000 0000"></label>
+        <p class="num-count" id="numCount"></p>
+      </div>
       <label class="fld">שם:<input id="inContactName" maxlength="20" autocomplete="off" placeholder="למשל: יואב"></label>
+      <label class="check" id="addCheckRow"><input type="checkbox" id="inKnow"><span>אני מכיר/ה את החבר הזה, ושאלתי הורה</span></label>
       <p class="err" id="addErr"></p>
       <div class="sheet-btns">
         <button class="big-btn" id="btnAddSave">⭐ לשמור</button>
@@ -144,7 +171,8 @@
       <label class="fld">השם שלי:<input id="inSetName" maxlength="20" autocomplete="off"></label>
       <div class="fld">או דמות (כשאין תמונה):</div>
       <div id="setAvatarPick" class="avatar-pick"></div>
-      <p class="set-num">המספר שלי: <span class="pill-num" id="setNum"></span></p>
+      <p class="set-num">המספר שלי:</p>
+      <div class="num5" id="setNum"></div>
       <p class="err" id="setErr"></p>
       <div class="sheet-btns">
         <button class="big-btn" id="btnSetSave">💾 לשמור</button>
@@ -155,7 +183,7 @@
 
   <div class="toast hidden" id="toast"></div>
 </div>
-<script src="js/vendor/peerjs.min.js"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/crypto.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>
