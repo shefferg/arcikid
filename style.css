@@ -347,6 +347,9 @@ footer {
 .promo-video { max-width: 960px; margin: 0 auto; border-radius: 22px; overflow: hidden;
   border: 5px solid #fff; box-shadow: 0 12px 40px rgba(120, 60, 200, .35); background: #000; }
 .promo-video video, .promo-video iframe { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; }
+.promo-ad-title { text-align: center; color: var(--ink-soft); font-size: 1.1rem; margin: 30px 0 14px; }
+.promo-video.promo-ad { max-width: 340px; }
+.promo-video.promo-ad video { aspect-ratio: 9 / 16; }
 /* ---------- מוח גדול (learning app - its own category, not a game) ---------- */
 .bb-feature { display: grid; grid-template-columns: 1.2fr 1fr; gap: 0; align-items: stretch; border-radius: 28px; overflow: hidden;
   background: radial-gradient(120% 120% at 80% 0%, #6b3cf0 0%, #3a1a9a 45%, #170746 100%); color: #fff;
