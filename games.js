@@ -39,6 +39,13 @@ window.ARCIKID_WEB_GAMES = [
 
 window.ARCIKID_GAMES = [
   {
+    id: "golden-bowl",
+    name: "Golden Bowl",
+    cover: "games/golden-bowl/img/cover.jpg?v=1.0",
+    blurb: "חדש! כדורגל בתלת-ממד: נותנים שמות לקבוצה, מחלקים 100 נקודות, מרוויחים מטבעות וקונים שחקנים ב-11 רמות - ואפילו רובוטים שעפים מעל היריבים!",
+    tags: ["Windows", "שחקן אחד", "כדורגל", "גילאי 7-12"],
+  },
+  {
     id: "moshe-day",
     name: "היום של משה",
     cover: "games/moshe-day/img/cover.jpg?v=1.0.1",
