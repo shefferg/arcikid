@@ -3,6 +3,13 @@
 // ARCIKID_GAMES: downloaded to Windows. Page: games/<id>/ with index.html and img/.
 window.ARCIKID_WEB_GAMES = [
   {
+    id: "shadow-theater",
+    name: "תיאטרון הצללים",
+    cover: "games/shadow-theater/img/cover.jpg?v=0.1",
+    blurb: "חדש! מזיזים צעצועים מול פנס, מקרבים ומסובבים, ויוצרים מהצל שלהם ירח, מתנה, טיל, דג וליצן. בלי צורך לקרוא! גרסת ניסיון ראשונה - במחשב, בטלפון או בטאבלט.",
+    tags: ["דפדפן", "טלפון וטאבלט", "חידות צורות", "גילאי 5-10"],
+  },
+  {
     id: "golden-bowl",
     name: "Golden Bowl",
     cover: "games/golden-bowl/img/cover.jpg?v=1.1",
