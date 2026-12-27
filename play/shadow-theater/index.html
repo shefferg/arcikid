@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>תיאטרון הצללים</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1230;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#rotate{display:none;position:fixed;inset:0;z-index:10;background:#1d1230f2;color:#fff3c4;font-family:Arial,sans-serif;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:24px;text-align:center;padding:20px;touch-action:none}
+#rotate b{font-size:64px}
+@media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="תיאטרון הצללים"></canvas>
+<div id="rotate"><b>📱↻</b><div>סובבו את הטלפון לרוחב כדי לשחק</div></div>
+<script src="game.js?v=0.1"></script>
+</body>
+</html>
