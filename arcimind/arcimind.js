@@ -8,7 +8,17 @@
   // ---------------------------------------------------------------- the games
   const ALL = [...(window.ARCIKID_GAMES || [])];
   const WEB = new Set((window.ARCIKID_WEB_GAMES || []).map(g => g.id));
+  // browser-only games have no download and no games/<id>/ page
+  for (const g of window.ARCIKID_WEB_GAMES || [])
+    if (!ALL.some(x => x.id === g.id)) ALL.push(Object.assign({ webOnly: true }, g));
   const EXTRA = {
+    "shadow-theater": {
+      aliases: ["תיאטרון הצללים", "תיאטרון", "תאטרון", "משחק הצללים", "shadow theater", "פנס"],
+      age: [5, 10],
+      facts: "מזיזים צעצועים מול פנס, והצל שלהם על הסדין יוצר צורות: ירח, מתנה, טיל, דג וליצן. אין הפסד ואין שעון, ולא צריך לדעת לקרוא. זו גרסת ניסיון ראשונה, ומשחקים בה ישר בדפדפן.",
+      how: "גוררים צעצוע כדי להזיז אותו, מקרבים לפנס בעזרת הפס שבצד כדי להגדיל את הצל, ומסובבים בכפתורים, עד שהצל ממלא את הצורה.",
+      fun: "מה הצל אמר לפנס? אל תעזוב אותי, בלעדיך אני כלום! 🔦",
+    },
     "golden-bowl": {
       aliases: ["golden bowl", "גולדן בול", "גולדן באול", "קערת הזהב", "כדורגל"],
       age: [7, 12],
@@ -138,7 +148,7 @@
   // an answer: { text, links: [{href, label}], chips: [quick replies] }
   const A = (text, links, chips) => ({ text, links: links || [], chips: chips || [] });
   const pageLinks = g => {
-    const l = [{ href: "../games/" + g.id + "/", label: "📄 " + g.name }];
+    const l = g.webOnly ? [] : [{ href: "../games/" + g.id + "/", label: "📄 " + g.name }];
     if (g.web) l.unshift({ href: "../web/" + g.id + "/", label: "▶ לשחק עכשיו בדפדפן" });
     return l;
   };
@@ -191,7 +201,7 @@
     if (any(q, ["איך משחקים", "איך לשחק", "מה עושים", "איך עובר", "חוקים", "מקשים", "טיפ"]))
       return A(g.how + (g.fun ? " " + g.fun : ""), pageLinks(g));
     if (any(q, ["איך מורידים", "להוריד", "הורדה", "התקנה", "להתקין", "מתקינים", "איפה מורידים"]))
-      return A("נכנסים לעמוד של " + g.name + ", לוחצים על \"הורדת המשחק\", ואז פותחים את הקובץ שירד ומתקינים. זה עובד ב-Windows." +
+      return g.webOnly ? A("את " + g.name + " לא צריך להוריד - משחקים ישר בדפדפן!", pageLinks(g)) : A("נכנסים לעמוד של " + g.name + ", לוחצים על \"הורדת המשחק\", ואז פותחים את הקובץ שירד ומתקינים. זה עובד ב-Windows." +
         (g.web ? " ואפשר גם בלי להוריד בכלל - ישר בדפדפן!" : ""), pageLinks(g));
     if (any(q, ["טלפון", "טאבלט", "דפדפן", "בלי להוריד", "אייפד", "פלאפון", "נייד"]))
       return g.web && g.desktopOnly
@@ -260,7 +270,7 @@
         mem.age = age;
         const fit = GAMES.filter(g => forAge(g, age));
         return A("רשמתי: גיל " + age + "! " + (fit.length ? "המשחקים שהכי מתאימים לך: " + fit.map(g => g.name).join(", ") + " 🎮" :
-          "כל המשחקים פתוחים בשבילך 😎"), fit.slice(0, 3).map(g => ({ href: "../games/" + g.id + "/", label: "📄 " + g.name })));
+          "כל המשחקים פתוחים בשבילך 😎"), fit.slice(0, 3).map(g => ({ href: (g.webOnly ? "../web/" : "../games/") + g.id + "/", label: "📄 " + g.name })));
       }
     }
     if (any(q, ["מה השם שלי", "איך קוראים לי", "אתה זוכר אותי", "מי אני"]))
