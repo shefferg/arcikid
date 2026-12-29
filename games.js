@@ -3,6 +3,13 @@
 // ARCIKID_GAMES: downloaded to Windows. Page: games/<id>/ with index.html and img/.
 window.ARCIKID_WEB_GAMES = [
   {
+    id: "animal-battle",
+    name: "קרב החיות הנדירות",
+    cover: "games/animal-battle/img/cover.jpg?v=1.0",
+    blurb: "חדש! בוחרים חיה נדירה - עוף החול, שועל השלג, אריה האור, דרקון השמש או טירקס הקרח האדום - ונלחמים ב-5 מפות. לכל חיה רמות עד 2000. ישר בדפדפן - במחשב, בטלפון או בטאבלט.",
+    tags: ["דפדפן", "טלפון וטאבלט", "קרבות", "גילאי 6-12"],
+  },
+  {
     id: "shadow-theater",
     name: "תיאטרון הצללים",
     cover: "games/shadow-theater/img/cover.jpg?v=0.1",
