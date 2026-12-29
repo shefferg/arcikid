@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1030">
+<title>קרב החיות הנדירות</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff8a2b'/%3E%3Cpath d='M16 5l3.2 7.3 7.8.8-5.900 5.200 1.700 7.700L16 22l-6.800 4 1.700-7.700L5 13.100l7.800-.8z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="menu" class="screen">
+  <header class="top">
+    <h1>קרב החיות הנדירות</h1>
+    <div class="tools"><button id="btnHelp" class="small" type="button">איך משחקים</button><button class="small mute" type="button"></button></div>
+  </header>
+  <h2>בוחרים חיה אחת לקרב</h2>
+  <div id="animals" class="cards"></div>
+  <section id="info" aria-live="polite"></section>
+  <h2>בוחרים מפה</h2>
+  <div id="maps" class="cards maps"></div>
+  <div class="go"><button id="btnFight" class="big" type="button">לקרב!</button></div>
+</main>
+
+<div id="fight" class="screen hidden" dir="ltr">
+  <div id="stage"><canvas id="cv"></canvas>
+    <div id="hud">
+      <div class="side" id="hudP"><div class="nm" dir="rtl"><b></b><span></span></div><div class="bar hp"><i class="late"></i><i class="now"></i><em></em></div><div class="bar st"><i></i></div></div>
+      <div class="mid"><div id="clock">90</div><button id="btnPause" type="button" aria-label="עצירה"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button></div>
+      <div class="side right" id="hudE"><div class="nm" dir="rtl"><b></b><span></span></div><div class="bar hp"><i class="late"></i><i class="now"></i><em></em></div><div class="bar st"><i></i></div></div>
+    </div>
+    <div id="msg" dir="rtl"></div>
+  </div>
+  <div id="pad">
+    <div class="grp" id="move">
+      <button type="button" data-k="left" aria-label="שמאלה"><svg viewBox="0 0 24 24"><path d="M15.500 4 6 12l9.500 8z"/></svg></button>
+      <button type="button" data-k="right" aria-label="ימינה"><svg viewBox="0 0 24 24"><path d="M8.500 4 18 12l-9.500 8z"/></svg></button>
+    </div>
+    <div class="grp" id="acts">
+      <button type="button" data-k="jump"><svg viewBox="0 0 24 24"><path d="M12 3 4 12h5v8h6v-8h5z"/></svg><span>קפיצה</span><kbd>רווח</kbd></button>
+      <button type="button" data-k="shield"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.400 9 8 11 4.600-2 8-6 8-11V5z"/></svg><span>מגן</span><kbd>X</kbd></button>
+      <button type="button" data-k="atk"><svg viewBox="0 0 24 24"><path d="M4 21C5 13 7 7 10 3c0 6-1 12-3 18zM10 21c1-7 3-12 6-16 0 6-1 11-3 16zM16 21c.6-5 2-9 4.500-12 .2 5-.7 9-2 12z"/></svg><span>מכה</span><kbd>Z</kbd></button>
+      <button type="button" data-k="special"><u></u><svg viewBox="0 0 24 24"><path d="m12 2 2.800 6.600 7.200.6-5.500 4.700 1.700 7L12 17.200 5.800 20.900l1.700-7L2 9.200l7.200-.6z"/></svg><span>מיוחדת</span><kbd>C</kbd></button>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="over hidden" role="dialog" aria-modal="true" aria-label="עצירה"><div class="box">
+  <h2>עצרנו רגע</h2>
+  <button id="btnResume" class="big" type="button">ממשיכים</button>
+  <button class="small mute" type="button"></button>
+  <button id="btnQuit" class="small" type="button">יציאה לתפריט</button>
+  <p>אם יוצאים עכשיו, הקרב לא נספר.</p>
+</div></div>
+
+<div id="result" class="over hidden" role="dialog" aria-modal="true" aria-label="סוף הקרב"><div class="box">
+  <h2 id="resTitle"></h2><img id="resImg" alt="">
+  <p id="resWhy"></p>
+  <div id="resLevel"></div><div id="resTier"></div>
+  <button id="btnAgain" class="big" type="button">עוד קרב</button>
+  <button id="btnMenu" class="small" type="button">לתפריט</button>
+</div></div>
+
+<div id="help" class="over hidden" role="dialog" aria-modal="true" aria-label="איך משחקים"><div class="box">
+  <h2>איך משחקים</h2>
+  <ul>
+    <li><b>זזים:</b> החצים, או A ו-D</li>
+    <li><b>קופצים:</b> רווח או חץ למעלה</li>
+    <li><b>מכה:</b> Z או J. מכה שלישית ברצף חזקה יותר</li>
+    <li><b>מגן:</b> X או K. מחזיקים, אבל הוא נגמר ומתמלא</li>
+    <li><b>מיוחדת:</b> C או L, כשהכוכב מלא</li>
+    <li><b>עצירה:</b> P או Esc</li>
+  </ul>
+  <p>בטלפון לוחצים על הכפתורים שעל המסך. ניצחון עם הרבה חיים מעלה יותר רמות, עד רמה 2000.</p>
+  <button id="btnHelpOk" class="big" type="button">הבנתי</button>
+</div></div>
+
+<script src="data.js"></script>
+<script src="battle.js"></script>
+<script src="audio.js"></script>
+<script src="draw.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
