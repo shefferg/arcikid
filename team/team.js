@@ -5,10 +5,11 @@ const STATUS = { new: "מחכה למנכ״ל", yes: "התקבל!", no: "לא ה�
 const WEB = window.ARCIKID_WEB_GAMES || [], DOWN = window.ARCIKID_GAMES || [];
 const GAMES = [...new Map([...DOWN, ...WEB].map((g) => [g.id, g])).values()];
 const TIPS = ["לשחק במשחק אחד ולמצוא בו דבר אחד שאפשר לשפר", "להמציא דמות חדשה למשחק שאוהבים", "לחפש משהו שלא עובד ולספר למנכ״ל", "לחשוב על משחק שעוד אין לנו", "לבדוק משחק בטלפון ולכתוב איך היה"];
-const APPS = { games: ["🕹️", "המשחקים"], idea: ["💡", "רעיון חדש"], chat: ["💬", "הצ'אט"], month: ["🏆", "משחק החודש"], mine: ["📁", "הרעיונות שלי"] };
+const APPS = { games: ["🕹️", "המשחקים"], idea: ["💡", "רעיון חדש"], chat: ["💬", "הצ'אט"], month: ["🏆", "משחק החודש"], mine: ["📁", "הרעיונות שלי"], points: ["⭐", "הנקודות שלי"] };
+const MOOD = { fun: ["😀", "כיף!"], ok: ["🙂", "בסדר"], bug: ["🐞", "משהו לא עבד"] }, PLAY_MIN = 3;
 const S = null; // בשביל avatar.js
 const NADAV = { id: "nadav", name: "נדב", g: "m", look: { bg: "#ffd0b0", skin: "#c98f62", hair: "#3b2417", style: "curly", shirt: "#e2662f", extra: "headset", glasses: 1 } };
-let vote = null, me = null, chats = [], now = "ceo", ideas = [], open = "", timer = 0, tick = 0, active = 0;
+let vote = null, votes = [], plays = [], me = null, chats = [], now = "ceo", ideas = [], open = "", timer = 0, tick = 0, active = 0;
 const chat = (k) => chats.find((c) => c.key === k), unread = () => chats.reduce((n, c) => n + c.unread, 0), seenKey = (c) => `arcikid-team-seen-${me.id}-${c.key}`;
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, wait = (ms) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
@@ -68,10 +69,12 @@ async function enter(arrive) {
   if (me.first) return first();
   chats = [];
   try { [, ideas] = await Promise.all([people(), F.list(`volunteers/${me.id}/ideas`)]); } catch (e) { return login(e.message); }
-  vote = await F.get(votePath()).catch(() => null);
+  await records();
   if (arrive) { $(".led")?.classList.add("ok"); Sound("beep"); document.body.classList.add("opened"); await wait(900); }
   Room.desk(me.name, [...GAMES].sort(() => Math.random() - .5));
   computer();
+  score();
+  setTimeout(askPlay, 2500);
   active = Date.now();
   timer = setInterval(poll, 6000);
 }
@@ -96,16 +99,38 @@ async function people() {
 
 /* ---------- המחשב שעל השולחן */
 const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+async function records() {
+  [votes, plays] = await Promise.all(["votes", "plays"].map((k) => F.list(`volunteers/${me.id}/${k}`).catch(() => [])));
+  vote = votes.find((v) => v.id === thisMonth()) || null;
+}
+// נקודות: מציג את המספר, וחוגג כשהוא עלה
+const mark = () => teamPoints(ideas, plays, votes);
+function score() {
+  const p = mark(), key = "arcikid-team-points-" + me.id, was = Number(localStorage.getItem(key) ?? p.sum);
+  document.querySelectorAll(".pts").forEach((b) => (b.textContent = `${p.icon} ${p.sum} נקודות`));
+  localStorage.setItem(key, p.sum);
+  if (p.sum > was) { Sound("beep"); toast(`${p.icon} קיבלת ${p.sum - was} נקודות! יש לך ${p.sum}`); }
+}
+// משחק שפתחו מכאן: אחרי כמה דקות שואלים איך היה
+const today10 = () => { const d = new Date(); return `${thisMonth()}-${String(d.getDate()).padStart(2, "0")}`; };
+const played = () => { try { const x = JSON.parse(localStorage.getItem("arcikid-team-play-" + me.id)); return x && GAMES.some((g) => g.id === x.game) && !plays.some((p) => p.id === `${today10()}_${x.game}`) ? x : null; } catch { return null; } };
+const ready = (x) => Date.now() - x.at >= PLAY_MIN * 6e4;
+function askPlay() {
+  const x = me && $(".monitor") && played();
+  if (!x || document.hidden || open) return;
+  if (ready(x)) { if (!x.asked) { localStorage.setItem("arcikid-team-play-" + me.id, JSON.stringify({ ...x, asked: true })); launch("points"); } }
+  else toast(`אחרי ${PLAY_MIN} דקות של משחק חוזרים לכאן, מספרים איך היה ומקבלים ${POINTS.play} נקודות`);
+}
 const votePath = () => `volunteers/${me.id}/votes/${thisMonth()}`;
 const playAt = (g) => `../${WEB.some((w) => w.id === g.id) ? "web" : "games"}/${esc(g.id)}/`;
 function today() {
   const g = (WEB.length ? WEB : GAMES)[Math.floor(Date.now() / 864e5) % (WEB.length || GAMES.length)];
-  return g ? `<section class="today"><img src="../${esc(g.cover)}" alt=""><span>המשחק לבדיקה היום<h2>${esc(g.name)}</h2><div><a href="${playAt(g)}" target="_blank" rel="noopener">▶ לשחק</a><button data-better="${esc(g.id)}">💡 להציע שיפור</button></div></span></section>` : "";
+  return g ? `<section class="today"><img src="../${esc(g.cover)}" alt=""><span>המשחק לבדיקה היום<h2>${esc(g.name)}</h2><div><a data-play="${esc(g.id)}" href="${playAt(g)}" target="_blank" rel="noopener">▶ לשחק</a><button data-better="${esc(g.id)}">💡 להציע שיפור</button></div></span></section>` : "";
 }
 function computer() {
   open = "";
   app.innerHTML = `<div class="monitor"><div class="screen"><div class="boot" aria-hidden="true"><img src="../favicon.svg" alt="" width="84" height="84"><b>${hello()}, ${esc(me.name)}!</b><span><i></i></span></div>
-    <div class="desktop"><h1>${hello()}, ${esc(me.name)}!</h1><div class="icons">${Object.entries(APPS).map(([k, [i, n]]) => `<button data-app="${k}"><span>${i}</span>${n}<em hidden></em></button>`).join("")}</div>
+    <div class="desktop"><h1>${hello()}, ${esc(me.name)}! <button class="pts" data-app="points"></button></h1><div class="icons">${Object.entries(APPS).map(([k, [i, n]]) => `<button data-app="${k}"><span>${i}</span>${n}<em hidden></em></button>`).join("")}</div>
       <aside class="sticky"><b>רעיון להיום</b>${TIPS[new Date().getDate() % TIPS.length]}</aside>${today()}</div>
     <section class="win" hidden><header><h2></h2><button data-close aria-label="לסגור את החלון">✕</button></header><div class="body"></div></section>
     <footer><button class="logo" data-close aria-label="לשולחן העבודה"><img src="../favicon.svg" alt="" width="26" height="26"></button>${Object.entries(APPS).map(([k, [i, n]]) => `<button data-app="${k}" title="${n}" aria-label="${n}">${i}<em hidden></em></button>`).join("")}<span class="tray"><button id="mute"></button><time>${clock()}</time><button id="out">סיום משמרת</button></span></footer></div><div class="chin" dir="ltr">ArciKid</div></div><div class="stand" aria-hidden="true"></div>`;
@@ -122,11 +147,18 @@ function seen() {
 }
 const sel = (id) => `<option value="">בכל האתר</option>${GAMES.map((g) => `<option value="${esc(g.id)}" ${g.id === id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}`;
 const PAGE = {
-  games: () => `<div class="shelfs">${GAMES.map((g) => { const web = WEB.some((w) => w.id === g.id); return `<article><img src="../${esc(g.cover)}" alt="" loading="lazy"><h3>${esc(g.name)}</h3><div><a href="${playAt(g)}" target="_blank" rel="noopener">${web ? "▶ לשחק" : "לעמוד המשחק"}</a><button data-better="${esc(g.id)}">💡 להציע שיפור</button></div></article>`; }).join("")}</div>`,
+  games: () => `<div class="shelfs">${GAMES.map((g) => { const web = WEB.some((w) => w.id === g.id); return `<article><img src="../${esc(g.cover)}" alt="" loading="lazy"><h3>${esc(g.name)}</h3><div><a data-play="${esc(g.id)}" href="${playAt(g)}" target="_blank" rel="noopener">${web ? "▶ לשחק" : "לעמוד המשחק"}</a><button data-better="${esc(g.id)}">💡 להציע שיפור</button></div></article>`; }).join("")}</div>`,
   idea: (game) => `<form data-f="idea" class="idea"><div class="kinds">${Object.entries(KIND).map(([k, [i, n]]) => `<label><input type="radio" name="kind" value="${k}" ${k === (game ? "better" : "new") ? "checked" : ""}><span><b>${i}</b>${n}</span></label>`).join("")}</div>
     <label class="which" ${game ? "" : "hidden"}>באיזה משחק?<select name="game">${sel(game)}</select></label>
     <label>מה הרעיון?<textarea name="text" rows="5" maxlength="1500" placeholder="מה עושים, ומה יהיה בזה כיף?" required></textarea></label><button class="go">לשלוח למנכ״ל</button></form>`,
   chat: () => `<div class="chat"><nav id="people" aria-label="שיחות"></nav><div class="talk"><p id="with"></p><div id="msgs" aria-live="polite"></div><form data-f="say"><label class="sr" for="say">הודעה</label><textarea id="say" name="text" rows="1" maxlength="1000" placeholder="כותבים כאן" required></textarea><button class="go">שליחה</button></form></div></div>`,
+  points: () => {
+    const p = mark(), x = played(), g = x && GAMES.find((y) => y.id === x.game), part = p.next ? Math.round(((p.sum - p.from) / (p.next[0] - p.from)) * 100) : 100;
+    return `<div class="score">${g ? (ready(x) ? `<form data-f="play" class="idea"><h3>איך היה ב-${esc(g.name)}?</h3><div class="kinds">${Object.entries(MOOD).map(([k, [i, n]]) => `<label><input type="radio" name="mood" value="${k}" required><span><b>${i}</b>${n}</span></label>`).join("")}</div><label>מה כדאי שנדע? (לא חובה)<input name="text" maxlength="300" autocomplete="off"></label><button class="go">לשלוח ולקבל ${POINTS.play} נקודות</button></form>` : `<p class="note">פתחת את ${esc(g.name)}. אחרי ${PLAY_MIN} דקות של משחק אפשר לספר כאן איך היה, ולקבל נקודות.</p>`) : ""}
+    <div class="big"><span>${p.icon}</span><div><h3>${p.name}: ${p.sum} נקודות</h3><div class="bar"><i></i></div><p>${p.next ? `עוד ${p.next[0] - p.sum} נקודות, והדרגה הבאה היא ${p.next[1]} ${p.next[2]}` : "הגעת לדרגה הכי גבוהה!"}</p></div></div>
+    <table><tr><th>על מה</th><th>כמה</th><th>נקודות</th></tr>${p.parts.map(([n, k, each]) => `<tr><td>${n}<small>${each} לכל אחד</small></td><td>${k}</td><td>${k * each}</td></tr>`).join("")}</table>
+    <p class="small">משחק נחשב כשפותחים אותו מכאן, משחקים ${PLAY_MIN} דקות ומספרים איך היה. נספרים עד ${POINTS.daily} משחקים ו-${POINTS.daily} רעיונות חדשים ביום. הנקודות הן לכיף, ולא כסף.</p></div>`.replace("<i></i>", `<progress max="100" value="${part}"></progress>`);
+  },
   month: () => `<form data-f="month" class="idea vote"><p>${vote ? `ההמלצה שלך החודש: <b>${esc(GAMES.find((g) => g.id === vote.game)?.name)}</b>. אפשר לשנות.` : `איזה משחק צריך להיות משחק החודש של ${new Date().toLocaleDateString("he-IL", { month: "long" })}?`} המנכ״ל רואה את כל ההמלצות ובוחר.</p>
     <div class="picks">${GAMES.map((g) => `<label><input type="radio" name="game" value="${esc(g.id)}" required ${vote?.game === g.id ? "checked" : ""}><span><img src="../${esc(g.cover)}" alt="" loading="lazy"><b>${esc(g.name)}</b></span></label>`).join("")}</div>
     <label>למה דווקא הוא? (לא חובה)<input name="why" maxlength="200" autocomplete="off" value="${esc(vote?.why)}"></label><button class="go">להמליץ למנכ״ל</button></form>`,
@@ -192,6 +224,7 @@ async function poll() {
       me = fresh;
       if (await people()) { badge(); if (open === "chat") pick(now); }
       ideas = await F.list(`volunteers/${me.id}/ideas`);
+      score();
       if (open === "mine") $(".body").innerHTML = PAGE.mine();
     }
   } catch (e) { if (e.code !== "OFFLINE") fail(e); }
@@ -213,13 +246,23 @@ const DO = {
     Sound("send");
     asked();
   },
+  async play(d) {
+    const x = played();
+    if (!x) return launch("points");
+    try { await F.add(`volunteers/${me.id}/plays`, { game: x.game, mood: d.mood, text: d.text.trim() }, `${today10()}_${x.game}`); } catch (e) { if (e.code === "PERMISSION_DENIED") return toast("הבדיקה לא נשמרה. אפשר לנסות שוב אחר כך"); throw e; }
+    localStorage.removeItem("arcikid-team-play-" + me.id);
+    await records();
+    launch("points");
+    score();
+  },
   async month(d) {
     const x = { game: d.game, why: d.why.trim() };
     await F.save([votePath(), x, true]);
-    vote = x;
+    await records();
     Sound("send");
     toast("ההמלצה נשלחה למנכ״ל. תודה!");
     launch("");
+    score();
   },
   async say(d, f) {
     if (!d.text.trim()) return;
@@ -236,6 +279,7 @@ const DO = {
     toast("הרעיון נשלח למנכ״ל. תודה!");
     ideas = await F.list(`volunteers/${me.id}/ideas`);
     launch("mine");
+    setTimeout(score, 1500);
   },
 };
 document.addEventListener("submit", async (ev) => {
@@ -259,6 +303,8 @@ document.addEventListener("keydown", (ev) => {
   if (ev.target.id === "say" && ev.key === "Enter" && !ev.shiftKey && !ev.isComposing && matchMedia("(pointer: fine)").matches) { ev.preventDefault(); ev.target.form.requestSubmit(); }
 });
 document.addEventListener("click", (ev) => {
+  const a = ev.target.closest("a[data-play]");
+  if (a && me) localStorage.setItem("arcikid-team-play-" + me.id, JSON.stringify({ game: a.dataset.play, at: Date.now() }));
   const b = ev.target.closest("button");
   if (!b) return;
   if (b.dataset.talk) { Sound("pop"); pick(b.dataset.talk); }
@@ -270,5 +316,5 @@ document.addEventListener("click", (ev) => {
   else if (b.id === "mute") { Sound.off = !Sound.off; localStorage.setItem("arcikid-team-mute", Sound.off ? "1" : "0"); mute(); Sound("pop"); }
   else if (b.id === "out") { F.logout(); login("להתראות, ותודה על העבודה!"); }
 });
-document.addEventListener("visibilitychange", poll);
+document.addEventListener("visibilitychange", () => { poll(); if (!document.hidden) setTimeout(askPlay, 600); });
 F.uid() ? enter() : login();
