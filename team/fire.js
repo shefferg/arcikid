@@ -92,6 +92,18 @@ function makeFire(KEEP) {
       return out.sort((a, b) => (a.at < b.at ? -1 : 1));
     },
     newId,
+    remove: (path) => commit({ delete: `${ROOT}/${path}` }),
+    // בקשה להצטרף, בלי משתמש. יש 30 מקומות ביום, ומנסים כמה עד שנמצא מקום פנוי
+    async apply(o) {
+      const d = new Date(), day = `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
+      const places = Array.from({ length: 30 }, (_, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).slice(0, 10);
+      for (const [, n] of places) {
+        try { return await call(`${DB}${ROOT}:commit`, { writes: [{ update: { name: `${ROOT}/applications/${day}_${n}`, fields: fields(o) }, updateTransforms: [{ fieldPath: "at", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } }] }); } catch (e) { if (e.code === "OFFLINE") throw e; }
+      }
+      const e = new FireError("FULL");
+      e.message = "הבקשה לא נשלחה. אולי כבר הגיעו היום הרבה בקשות. אפשר לנסות שוב מחר";
+      throw e;
+    },
     async get(path) {
       const j = await call(`${DB}${ROOT}:batchGet`, { documents: [`${ROOT}/${path}`] }, true);
       return j[0]?.found ? dec(j[0].found) : null;
