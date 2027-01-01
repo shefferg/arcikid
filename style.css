@@ -446,3 +446,31 @@ footer a { color: #fff; }
 .ac-hero { background: radial-gradient(120% 120% at 85% 0%, #6b4bff 0%, #2c1a6b 45%, #0f2f5c 100%); }
 .bb-feature.ac-feature { background: radial-gradient(120% 120% at 15% 0%, #19d3c5 0%, #3d3bd8 45%, #1b1446 100%); box-shadow: 0 14px 34px rgba(29, 60, 170, .35); }
 .bb-feature.ac-feature .bb-kicker { background: #ff5fa8; color: #fff; }
+
+/* ---------- משחק החודש ---------- */
+#month { padding-bottom: 8px; }
+.month-card {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 30px; padding: 26px;
+  border-radius: 28px; border: 5px solid #fff; outline: 4px solid var(--gold); color: #4a2a00;
+  background: linear-gradient(135deg, #fff3b8, #ffcf4a 55%, #ffab3d);
+  box-shadow: 0 16px 40px rgba(190, 120, 0, 0.35);
+}
+.month-card::before {
+  content: ""; position: absolute; z-index: -1; width: 1600px; height: 1600px; right: calc(75% - 800px); top: calc(50% - 800px);
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.38) 0 10deg, transparent 10deg 20deg);
+  animation: month-rays 60s linear infinite;
+}
+@keyframes month-rays { to { transform: rotate(360deg); } }
+.month-pic { border-radius: 20px; overflow: hidden; border: 5px solid #fff; box-shadow: 0 12px 28px rgba(90, 50, 0, 0.4); transition: transform 0.2s; }
+.month-pic:hover { transform: scale(1.02) rotate(-1deg); }
+.month-pic img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.month-txt h2 { margin: 0 0 10px; }
+.month-kicker { display: table; background: var(--purple-deep); color: #ffe27a; font-size: 1.05rem; border-radius: 999px; padding: 5px 16px; margin-bottom: 12px; }
+.month-name { display: block; font-size: clamp(2rem, 5vw, 3.1rem); line-height: 1.1; text-align: right; }
+.month-txt p { margin: 0 0 20px; font-size: 1.12rem; font-weight: 500; }
+.month-go { display: flex; gap: 14px; flex-wrap: wrap; }
+.month-go .btn { font-size: 1.15rem; padding: 11px 24px; }
+.game-card .month-badge { background: var(--gold); color: #4a2a00; }
+@media (max-width: 760px) { .month-card { grid-template-columns: 1fr; gap: 18px; padding: 16px; } .month-card::before { right: calc(50% - 800px); } }
+@media (prefers-reduced-motion: reduce) { .month-card::before { animation: none; } }
