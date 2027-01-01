@@ -40,7 +40,7 @@ function first() {
   <p>ברוכים הבאים לצוות! קודם בוחרים סיסמה חדשה, שהמנכ״ל לא יודע.</p>
   <label>סיסמה חדשה (לפחות 8 תווים)<input name="a" type="password" dir="ltr" minlength="8" autocomplete="new-password" required></label>
   <label>שוב אותה סיסמה<input name="b" type="password" dir="ltr" minlength="8" autocomplete="new-password" required></label>
-  <ul><li>ההודעות והרעיונות מגיעים למנכ״ל.</li><li>נדב, אחראי המתנדבים, הוא עובד מחשב (AI). המנכ״ל יכול לקרוא גם את השיחות איתו.</li><li>לא כותבים כאן כתובת, טלפון או סיסמאות.</li></ul><button class="go">להתחיל לעבוד</button></form>`;
+  <ul><li>ההודעות והרעיונות מגיעים למנכ״ל.</li><li>נדב, אחראי העובדים, הוא עובד מחשב (AI). המנכ״ל יכול לקרוא גם את השיחות איתו.</li><li>לא כותבים כאן כתובת, טלפון או סיסמאות.</li></ul><button class="go">להתחיל לעבוד</button></form>`;
 }
 async function enter(arrive) {
   clearInterval(timer);
@@ -60,7 +60,7 @@ async function enter(arrive) {
 async function people() {
   const ids = (me.groups || "").split(",").filter(Boolean), groups = (await Promise.all(ids.map((id) => F.get("groups/" + id)))).filter((g) => g && !g.closed);
   const want = [{ key: "ceo", name: "המנכ״ל", sub: "שיחה פרטית", path: `volunteers/${me.id}/messages`, mine: "vol" },
-    { key: "nadav", name: "נדב, אחראי המתנדבים", sub: "עובד מחשב (AI). המנכ״ל יכול לקרוא", path: `volunteers/${me.id}/coord`, mine: "vol" },
+    { key: "nadav", name: "נדב, אחראי העובדים", sub: "עובד מחשב (AI). המנכ״ל יכול לקרוא", path: `volunteers/${me.id}/coord`, mine: "vol" },
     ...groups.map((g) => ({ key: g.id, name: g.name, sub: ["המנכ״ל", ...(g.coord ? ["נדב"] : []), g.people].filter(Boolean).join(", "), path: `groups/${g.id}/messages`, mine: me.id, group: true, coord: g.coord }))];
   const same = JSON.stringify(want) === JSON.stringify(chats.map(({ msgs, unread, ...c }) => c));
   if (same) return false;
