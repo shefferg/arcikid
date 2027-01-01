@@ -1,4 +1,4 @@
-// החיבור ל-Firebase. אותו קובץ נמצא באתר המתנדבים ובמשרד. אין כאן סודות: ההגנה היא הסיסמאות וכללי הגישה.
+// החיבור ל-Firebase. אותו קובץ נמצא באתר העובדים ובמשרד. אין כאן סודות: ההגנה היא הסיסמאות וכללי הגישה.
 function makeFire(KEEP) {
   const KEY = "AIzaSyA5ok3MLNZT7z4GOPUvQlx-AclXZxWu6tc", PROJECT = "arkikid-office", MAIL = "@arkikid-office.firebaseapp.com";
   const ID = "https://identitytoolkit.googleapis.com/v1/accounts:", TOKEN = "https://securetoken.googleapis.com/v1/token", DB = "https://firestore.googleapis.com/v1/";
@@ -98,7 +98,7 @@ function makeFire(KEEP) {
     },
     // כמה שינויים יחד: [נתיב, שדות, האם לרשום שעה]. הכול נשמר או כלום
     save: (...all) => commit(...all.map(([path, o, stamp]) => ({ update: { name: `${ROOT}/${path}`, fields: fields(o) }, updateMask: { fieldPaths: Object.keys(o) }, ...(stamp && { updateTransforms: [{ fieldPath: "at", setToServerValue: "REQUEST_TIME" }] }) }))),
-    // כניסה חדשה למתנדב קיים. שני השינויים נשמרים יחד או לא נשמרים בכלל
+    // כניסה חדשה לעובד קיים. שני השינויים נשמרים יחד או לא נשמרים בכלל
     relogin: (id, user, uid, n) => commit({ update: { name: `${ROOT}/volunteers/${id}`, fields: fields({ login: uid, first: true, n }) }, updateMask: { fieldPaths: ["login", "first", "n"] }, currentDocument: { exists: true } },
       { update: { name: `${ROOT}/names/${user}`, fields: fields({ n }) } }),
   };
