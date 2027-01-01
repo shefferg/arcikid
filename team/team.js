@@ -5,10 +5,10 @@ const STATUS = { new: "מחכה למנכ״ל", yes: "התקבל!", no: "לא ה�
 const WEB = window.ARCIKID_WEB_GAMES || [], DOWN = window.ARCIKID_GAMES || [];
 const GAMES = [...new Map([...DOWN, ...WEB].map((g) => [g.id, g])).values()];
 const TIPS = ["לשחק במשחק אחד ולמצוא בו דבר אחד שאפשר לשפר", "להמציא דמות חדשה למשחק שאוהבים", "לחפש משהו שלא עובד ולספר למנכ״ל", "לחשוב על משחק שעוד אין לנו", "לבדוק משחק בטלפון ולכתוב איך היה"];
-const APPS = { games: ["🕹️", "המשחקים"], idea: ["💡", "רעיון חדש"], chat: ["💬", "הצ'אט"], mine: ["📁", "הרעיונות שלי"] };
+const APPS = { games: ["🕹️", "המשחקים"], idea: ["💡", "רעיון חדש"], chat: ["💬", "הצ'אט"], month: ["🏆", "משחק החודש"], mine: ["📁", "הרעיונות שלי"] };
 const S = null; // בשביל avatar.js
 const NADAV = { id: "nadav", name: "נדב", g: "m", look: { bg: "#ffd0b0", skin: "#c98f62", hair: "#3b2417", style: "curly", shirt: "#e2662f", extra: "headset", glasses: 1 } };
-let me = null, chats = [], now = "ceo", ideas = [], open = "", timer = 0, tick = 0, active = 0;
+let vote = null, me = null, chats = [], now = "ceo", ideas = [], open = "", timer = 0, tick = 0, active = 0;
 const chat = (k) => chats.find((c) => c.key === k), unread = () => chats.reduce((n, c) => n + c.unread, 0), seenKey = (c) => `arcikid-team-seen-${me.id}-${c.key}`;
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, wait = (ms) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
@@ -32,7 +32,26 @@ function login(note = "") {
   <h1>באים לעבודה?</h1><p>מעבירים כרטיס ונכנסים למשרד.</p>${note ? `<p class="note" role="alert">${esc(note)}</p>` : ""}
   <label>שם משתמש<input name="user" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
   <label>סיסמה<input name="pass" type="password" dir="ltr" autocomplete="current-password" required></label>
-  <label class="check"><input type="checkbox" name="long"> לזכור אותי במכשיר הזה (רק אם הוא שלי)</label><button class="go">להעביר כרטיס</button></form>`;
+  <label class="check"><input type="checkbox" name="long"> לזכור אותי במכשיר הזה (רק אם הוא שלי)</label><button class="go">להעביר כרטיס</button><p class="or">עוד אין לך כרטיס?</p><button type="button" class="ask" id="join">🙋 אני רוצה לעבוד ב-ArciKid</button></form>`;
+}
+const cardTop = (t, s) => `<div class="strap" aria-hidden="true"></div><header><img src="../favicon.svg" alt="" width="44" height="44"><div><b>${t}</b><span>${s}</span></div><i class="led" aria-hidden="true"></i></header>`;
+const back = `<button type="button" class="ask" id="back">חזרה לדלת</button>`;
+function join() {
+  Room.lobby();
+  if (Date.now() - Number(localStorage.getItem("arcikid-team-asked") || 0) < 7 * 864e5) return asked();
+  app.innerHTML = `<form class="badge" data-f="join">${cardTop("בקשה לעבודה", "ArciKid")}
+  <p>מספרים לנו מי אתם, והמנכ״ל קורא כל בקשה.</p>
+  <div class="two"><label>שם פרטי<input name="first" maxlength="30" autocomplete="given-name" required></label><label>שם משפחה<input name="last" maxlength="40" autocomplete="family-name" required></label></div>
+  <label>גיל<input name="age" type="number" inputmode="numeric" min="6" max="99" required></label>
+  <label><span id="whose">מספר טלפון</span><input name="phone" type="tel" dir="ltr" pattern="[0-9+ \\-]{9,16}" title="9 עד 16 ספרות" autocomplete="tel" required></label>
+  <label class="check" id="parent" hidden><input type="checkbox" name="parent"> הורה שלי יודע ומסכים שאשלח את הבקשה</label>
+  <label>מי אתם, ולמה כיף לכם לעבוד איתנו?<textarea name="about" rows="4" minlength="10" maxlength="600" placeholder="מה אוהבים לעשות, ואיזה משחק שלנו הכי אהבתם?" required></textarea></label>
+  <p class="small">רק המנכ״ל רואה את הפרטים, והם משמשים רק כדי לענות לבקשה. אם הבקשה לא תתקבל, הם יימחקו. לא כותבים כאן כתובת או סיסמאות.</p>
+  <button class="go">לשלוח בקשה</button>${back}</form>`;
+}
+function asked() {
+  app.innerHTML = `<div class="badge">${cardTop("הבקשה נשלחה!", "ArciKid")}<h1>תודה!</h1><p>הבקשה הגיעה למנכ״ל. אם היא תתקבל, יתקשרו למספר שכתבתם ויתנו שם משתמש וסיסמה.</p>${back}</div>`;
+  $(".led").classList.add("ok");
 }
 function first() {
   Room.lobby();
@@ -49,6 +68,7 @@ async function enter(arrive) {
   if (me.first) return first();
   chats = [];
   try { [, ideas] = await Promise.all([people(), F.list(`volunteers/${me.id}/ideas`)]); } catch (e) { return login(e.message); }
+  vote = await F.get(votePath()).catch(() => null);
   if (arrive) { $(".led")?.classList.add("ok"); Sound("beep"); document.body.classList.add("opened"); await wait(900); }
   Room.desk(me.name, [...GAMES].sort(() => Math.random() - .5));
   computer();
@@ -75,6 +95,8 @@ async function people() {
 }
 
 /* ---------- המחשב שעל השולחן */
+const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+const votePath = () => `volunteers/${me.id}/votes/${thisMonth()}`;
 const playAt = (g) => `../${WEB.some((w) => w.id === g.id) ? "web" : "games"}/${esc(g.id)}/`;
 function today() {
   const g = (WEB.length ? WEB : GAMES)[Math.floor(Date.now() / 864e5) % (WEB.length || GAMES.length)];
@@ -105,6 +127,9 @@ const PAGE = {
     <label class="which" ${game ? "" : "hidden"}>באיזה משחק?<select name="game">${sel(game)}</select></label>
     <label>מה הרעיון?<textarea name="text" rows="5" maxlength="1500" placeholder="מה עושים, ומה יהיה בזה כיף?" required></textarea></label><button class="go">לשלוח למנכ״ל</button></form>`,
   chat: () => `<div class="chat"><nav id="people" aria-label="שיחות"></nav><div class="talk"><p id="with"></p><div id="msgs" aria-live="polite"></div><form data-f="say"><label class="sr" for="say">הודעה</label><textarea id="say" name="text" rows="1" maxlength="1000" placeholder="כותבים כאן" required></textarea><button class="go">שליחה</button></form></div></div>`,
+  month: () => `<form data-f="month" class="idea vote"><p>${vote ? `ההמלצה שלך החודש: <b>${esc(GAMES.find((g) => g.id === vote.game)?.name)}</b>. אפשר לשנות.` : `איזה משחק צריך להיות משחק החודש של ${new Date().toLocaleDateString("he-IL", { month: "long" })}?`} המנכ״ל רואה את כל ההמלצות ובוחר.</p>
+    <div class="picks">${GAMES.map((g) => `<label><input type="radio" name="game" value="${esc(g.id)}" required ${vote?.game === g.id ? "checked" : ""}><span><img src="../${esc(g.cover)}" alt="" loading="lazy"><b>${esc(g.name)}</b></span></label>`).join("")}</div>
+    <label>למה דווקא הוא? (לא חובה)<input name="why" maxlength="200" autocomplete="off" value="${esc(vote?.why)}"></label><button class="go">להמליץ למנכ״ל</button></form>`,
   mine: () => `<div class="files">${[...ideas].reverse().map((i) => { const g = GAMES.find((x) => x.id === i.game), k = KIND[i.kind] || ["", ""]; return `<article class="${esc(i.status)}"><span class="stamp">${STATUS[i.status] || ""}</span><h3>${k[0]} ${k[1]}${g ? ": " + esc(g.name) : ""}</h3><p>${esc(i.text)}</p>${i.reply ? `<p class="reply"><b>המנכ״ל:</b> ${esc(i.reply)}</p>` : ""}<time>${when(i.at)}</time></article>`; }).join("") || `<p class="empty">התיקייה עוד ריקה.<br><button class="go" data-app="idea">לרעיון הראשון שלי</button></p>`}</div>`,
 };
 function launch(k, arg) {
@@ -180,6 +205,22 @@ const DO = {
     await F.edit("volunteers/" + me.id, { first: false });
     await enter(true);
   },
+  async join(d) {
+    const minor = Number(d.age) < 18, x = { first: d.first.trim(), last: d.last.trim(), age: String(Number(d.age)), phone: d.phone.trim(), about: d.about.trim(), parent: minor && !!d.parent, status: "new" };
+    if (!x.first || !x.last || x.about.length < 10) return toast("צריך למלא את כל הפרטים");
+    await F.apply(x);
+    localStorage.setItem("arcikid-team-asked", Date.now());
+    Sound("send");
+    asked();
+  },
+  async month(d) {
+    const x = { game: d.game, why: d.why.trim() };
+    await F.save([votePath(), x, true]);
+    vote = x;
+    Sound("send");
+    toast("ההמלצה נשלחה למנכ״ל. תודה!");
+    launch("");
+  },
   async say(d, f) {
     if (!d.text.trim()) return;
     const c = chat(now);
@@ -206,6 +247,13 @@ document.addEventListener("submit", async (ev) => {
   b.disabled = false;
 });
 document.addEventListener("change", (ev) => { if (ev.target.name === "kind") $(".which").hidden = ev.target.value === "new"; });
+document.addEventListener("input", (ev) => {
+  if (ev.target.name !== "age") return;
+  const kid = Number(ev.target.value) > 0 && Number(ev.target.value) < 18;
+  $("#parent").hidden = !kid;
+  $("#parent input").required = kid;
+  $("#whose").textContent = kid ? "מספר טלפון של הורה" : "מספר טלפון";
+});
 document.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape" && open) launch("");
   if (ev.target.id === "say" && ev.key === "Enter" && !ev.shiftKey && !ev.isComposing && matchMedia("(pointer: fine)").matches) { ev.preventDefault(); ev.target.form.requestSubmit(); }
@@ -217,6 +265,8 @@ document.addEventListener("click", (ev) => {
   else if (b.dataset.app) { Sound("open"); launch(b.dataset.app); }
   else if (b.dataset.better) { Sound("open"); launch("idea", b.dataset.better); }
   else if ("close" in b.dataset) { Sound("pop"); launch(""); }
+  else if (b.id === "join") { Sound("pop"); join(); }
+  else if (b.id === "back") { Sound("pop"); login(); }
   else if (b.id === "mute") { Sound.off = !Sound.off; localStorage.setItem("arcikid-team-mute", Sound.off ? "1" : "0"); mute(); Sound("pop"); }
   else if (b.id === "out") { F.logout(); login("להתראות, ותודה על העבודה!"); }
 });
