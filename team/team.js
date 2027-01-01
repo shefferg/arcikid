@@ -5,7 +5,14 @@ const STATUS = { new: "מחכה למנכ״ל", yes: "התקבל!", no: "לא ה�
 const WEB = window.ARCIKID_WEB_GAMES || [], DOWN = window.ARCIKID_GAMES || [];
 const GAMES = [...new Map([...DOWN, ...WEB].map((g) => [g.id, g])).values()];
 const TIPS = ["לשחק במשחק אחד ולמצוא בו דבר אחד שאפשר לשפר", "להמציא דמות חדשה למשחק שאוהבים", "לחפש משהו שלא עובד ולספר למנכ״ל", "לחשוב על משחק שעוד אין לנו", "לבדוק משחק בטלפון ולכתוב איך היה"];
-const APPS = { games: ["🕹️", "המשחקים"], idea: ["💡", "רעיון חדש"], chat: ["💬", "הצ'אט"], month: ["🏆", "משחק החודש"], mine: ["📁", "הרעיונות שלי"], points: ["⭐", "הנקודות שלי"] };
+const APPS = { tasks: ["🎯", "משימות"], early: ["🧪", "לפני כולם"], games: ["🕹️", "המשחקים"], idea: ["💡", "רעיון חדש"], chat: ["💬", "הצ'אט"], month: ["🏆", "משחק החודש"], mine: ["📁", "הרעיונות שלי"], points: ["⭐", "הנקודות שלי"] };
+// המשימות והמשחקים-לפני-כולם שהמנכ"ל שם על הלוח, ומה שכבר עשיתי בהם
+let quests = [], early = [], done = [], tests = [];
+// רק קישורים לתיקייה של המשחקים-לפני-כולם באתר הזה
+const openEarly = () => early.filter((g) => g.open === true && /^early\/[a-z0-9-]+\/$/.test(g.url) && /^early\/[a-z0-9-]+\/[\w.-]+$/.test(g.cover));
+const apps = () => Object.entries(APPS).filter(([k]) => k !== "early" || openEarly().length);
+const doneId = (q) => (q.repeat === "day" ? `${q.id}_${today10()}` : q.id);
+const todo = () => quests.filter((q) => q.open === true && !done.some((d) => d.id === doneId(q))).length + openEarly().filter((g) => !tests.some((t) => t.id === g.id)).length;
 const MOOD = { fun: ["😀", "כיף!"], ok: ["🙂", "בסדר"], bug: ["🐞", "משהו לא עבד"] }, PLAY_MIN = 3;
 const S = null; // בשביל avatar.js
 const NADAV = { id: "nadav", name: "נדב", g: "m", look: { bg: "#ffd0b0", skin: "#c98f62", hair: "#3b2417", style: "curly", shirt: "#e2662f", extra: "headset", glasses: 1 } };
@@ -101,14 +108,16 @@ async function people() {
 /* ---------- המחשב שעל השולחן */
 const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
 async function records() {
-  [votes, plays] = await Promise.all(["votes", "plays"].map((k) => F.list(`volunteers/${me.id}/${k}`).catch(() => [])));
+  [votes, plays, done, tests, quests, early] = await Promise.all([...["votes", "plays", "done", "early"].map((k) => `volunteers/${me.id}/${k}`), "board/quests/items", "board/early/items"]
+    .map((p) => F.list(p).catch(() => [])));
   vote = votes.find((v) => v.id === thisMonth()) || null;
 }
 // נקודות: מציג את המספר, וחוגג כשהוא עלה
-const mark = () => teamPoints(ideas, plays, votes);
+const mark = () => teamPoints({ ideas, plays, votes, done, tests, early });
 function score() {
   const p = mark(), key = "arcikid-team-points-" + me.id, was = Number(localStorage.getItem(key) ?? p.sum);
   document.querySelectorAll(".pts").forEach((b) => (b.textContent = `${p.icon} ${p.sum} נקודות`));
+  document.querySelectorAll('[data-app="tasks"] em').forEach((e) => { e.hidden = !todo(); e.textContent = todo(); });
   localStorage.setItem(key, p.sum);
   if (p.sum > was) { Sound("beep"); toast(`${p.icon} קיבלת ${p.sum - was} נקודות! יש לך ${p.sum}`); }
 }
@@ -125,16 +134,18 @@ function askPlay() {
 const votePath = () => `volunteers/${me.id}/votes/${thisMonth()}`;
 const playAt = (g) => `../${WEB.some((w) => w.id === g.id) ? "web" : "games"}/${esc(g.id)}/`;
 function today() {
-  const g = (WEB.length ? WEB : GAMES)[Math.floor(Date.now() / 864e5) % (WEB.length || GAMES.length)];
+  const e = openEarly().find((x) => !tests.some((t) => t.id === x.id)) || openEarly()[0];
+  if (e) return `<section class="today early"><img src="${esc(e.cover)}" alt=""><span>🧪 חדש! רק לעובדים, לפני כולם<h2>${esc(e.name)}</h2><div><a data-early="${esc(e.id)}" href="${esc(e.url)}" target="_blank" rel="noopener">▶ לשחק</a><button data-app="early">✍️ לספר איך היה (+${esc(e.pts)})</button></div></span></section>`;
+  const g =(WEB.length ? WEB : GAMES)[Math.floor(Date.now() / 864e5) % (WEB.length || GAMES.length)];
   return g ? `<section class="today"><img src="../${esc(g.cover)}" alt=""><span>המשחק לבדיקה היום<h2>${esc(g.name)}</h2><div><a data-play="${esc(g.id)}" href="${playAt(g)}" target="_blank" rel="noopener">▶ לשחק</a><button data-better="${esc(g.id)}">💡 להציע שיפור</button></div></span></section>` : "";
 }
 function computer() {
   open = "";
   app.innerHTML = `<div class="monitor"><div class="screen"><div class="boot" aria-hidden="true"><img src="../favicon.svg" alt="" width="84" height="84"><b>${hello()}, ${esc(me.name)}!</b><span><i></i></span></div>
-    <div class="desktop"><h1>${hello()}, ${esc(me.name)}! <button class="pts" data-app="points"></button></h1><div class="icons">${Object.entries(APPS).map(([k, [i, n]]) => `<button data-app="${k}"><span>${i}</span>${n}<em hidden></em></button>`).join("")}</div>
+    <div class="desktop"><h1>${hello()}, ${esc(me.name)}! <button class="pts" data-app="points"></button></h1><div class="icons">${apps().map(([k, [i, n]]) => `<button data-app="${k}"><span>${i}</span>${n}<em hidden></em></button>`).join("")}</div>
       <aside class="sticky"><b>רעיון להיום</b>${TIPS[new Date().getDate() % TIPS.length]}</aside>${today()}</div>
     <section class="win" hidden><header><h2></h2><button data-close aria-label="לסגור את החלון">✕</button></header><div class="body"></div></section>
-    <footer><button class="logo" data-close aria-label="לשולחן העבודה"><img src="../favicon.svg" alt="" width="26" height="26"></button>${Object.entries(APPS).map(([k, [i, n]]) => `<button data-app="${k}" title="${n}" aria-label="${n}">${i}<em hidden></em></button>`).join("")}<span class="tray"><a class="site" href="../" title="חזרה לאתר ArciKid">🏠 לאתר</a><button id="mute"></button><time>${clock()}</time><button id="out">סיום משמרת</button></span></footer></div><div class="chin" dir="ltr">ArciKid</div></div><div class="stand" aria-hidden="true"></div>`;
+    <footer><button class="logo" data-close aria-label="לשולחן העבודה"><img src="../favicon.svg" alt="" width="26" height="26"></button>${apps().map(([k, [i, n]]) => `<button data-app="${k}" title="${n}" aria-label="${n}">${i}<em hidden></em></button>`).join("")}<span class="tray"><a class="site" href="../" title="חזרה לאתר ArciKid">🏠 לאתר</a><button id="mute"></button><time>${clock()}</time><button id="out">סיום משמרת</button></span></footer></div><div class="chin" dir="ltr">ArciKid</div></div><div class="stand" aria-hidden="true"></div>`;
   mute(); badge();
   Sound("boot");
 }
@@ -147,7 +158,41 @@ function seen() {
   badge();
 }
 const sel = (id) => `<option value="">בכל האתר</option>${GAMES.map((g) => `<option value="${esc(g.id)}" ${g.id === id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}`;
+// משימה אחת: כמה נקודות היא שווה, ומה המצב שלה אצלי
+const QSTAT = { new: ["⏳", "מחכה לאישור של המנכ״ל"], yes: ["✅", "אושר!"], no: ["↩️", "לא אושר הפעם"] };
+function questCard(q) {
+  const d = done.find((x) => x.id === doneId(q)), s = d && QSTAT[d.status], g = GAMES.find((x) => x.id === q.game);
+  return `<article class="quest ${d ? "did " + esc(d.status) : ""}"><span class="worth"><b dir="ltr">+${esc(q.pts)}</b><small>נקודות</small></span><h3>${esc(q.title)}</h3>${q.text ? `<p>${esc(q.text)}</p>` : ""}
+    <p class="tags"><span>${q.repeat === "day" ? "🔁 אפשר כל יום" : "⭐ פעם אחת"}</span>${g ? `<a data-play="${esc(g.id)}" href="${playAt(g)}" target="_blank" rel="noopener">▶ ${esc(g.name)}</a>` : ""}</p>
+    ${d ? `<p class="state">${s[0]} ${s[1]}${d.status === "yes" ? ` קיבלת ${esc(d.got)} נקודות` : ""}</p>${d.reply ? `<p class="reply"><b>המנכ״ל:</b> ${esc(d.reply)}</p>` : ""}`
+      : `<details><summary class="go">סיימתי!</summary><form data-f="quest" data-q="${esc(q.id)}"><label>מה עשית? (למשל: למי שלחת, מה מצאת)<textarea name="text" rows="3" maxlength="500" required></textarea></label><button class="go">לשלוח למנכ״ל</button></form></details>`}</article>`;
+}
+// משימות קבועות: תמיד אפשר לעשות אותן, והנקודות נספרות לבד
+function always() {
+  const list = [
+    ...openEarly().filter((g) => !tests.some((t) => t.id === g.id)).map((g) => ["🧪", `לבדוק את ${g.name} לפני כולם`, "לשחק, ולספר מה היה כיף ומה לא עבד", g.pts, "early"]),
+    ["🕹️", "לבדוק משחק", `פותחים משחק מכאן, משחקים ${PLAY_MIN} דקות ומספרים איך היה. עד ${POINTS.daily} ביום`, POINTS.play, "games"],
+    ["💡", "לשלוח רעיון", `ועוד ${POINTS.yes} אם המנכ״ל מקבל אותו, ו-${POINTS.built} אם הוא נבנה!`, POINTS.sent, "idea"],
+    ...(vote ? [] : [["🏆", "להמליץ על משחק החודש", "פעם בחודש", POINTS.vote, "month"]]),
+  ];
+  return list.map(([i, t, s, pts, k]) => `<button class="quest easy" data-app="${k}"><span class="worth"><b dir="ltr">+${esc(pts)}</b><small>נקודות</small></span><h3>${i} ${esc(t)}</h3><p>${esc(s)}</p></button>`).join("");
+}
+function sayTest(g) {
+  const t = tests.find((x) => x.id === g.id);
+  return `<article class="earlyg"><img src="${esc(g.cover)}" alt="" loading="lazy"><div><h3>${esc(g.name)}</h3>${g.note ? `<p>${esc(g.note)}</p>` : ""}<a class="go" data-early="${esc(g.id)}" href="${esc(g.url)}" target="_blank" rel="noopener">▶ לשחק</a></div>
+    <form data-f="test" data-g="${esc(g.id)}" class="idea"><h4>${t ? "✅ שלחת! אפשר לעדכן" : `איך היה? (+${esc(g.pts)} נקודות)`}</h4><div class="kinds">${Object.entries(MOOD).map(([k, [i, n]]) => `<label><input type="radio" name="mood" value="${k}" required ${t?.mood === k ? "checked" : ""}><span><b>${i}</b>${n}</span></label>`).join("")}</div>
+    <label>מה היה הכי כיף?<textarea name="good" rows="2" maxlength="500" required>${esc(t?.good)}</textarea></label><label>מה לא עבד, או מה כדאי לשפר?<textarea name="bad" rows="2" maxlength="500" required>${esc(t?.bad)}</textarea></label><button class="go">${t ? "לעדכן" : "לשלוח למנכ״ל"}</button></form></article>`;
+}
 const PAGE = {
+  tasks: () => {
+    const p = mark(), mine = quests.filter((q) => q.open === true), old = [...done].reverse().filter((d) => d.status !== "new").slice(0, 8);
+    return `<div class="tasks"><div class="sum">${p.icon} יש לך <b>${p.sum}</b> נקודות${p.next ? `<small>עוד ${p.next[0] - p.sum} לדרגה ${p.next[1]} ${p.next[2]}</small>` : ""}</div>
+      <h3>משימות מהמנכ״ל</h3>${mine.length ? `<div class="qlist">${mine.map(questCard).join("")}</div>` : `<p class="empty">עוד אין משימות חדשות. בקרוב!</p>`}
+      <h3>תמיד אפשר</h3><div class="qlist">${always()}</div>
+      ${old.length ? `<h3>מה כבר עשית</h3><ul class="history">${old.map((d) => `<li>${QSTAT[d.status]?.[0] || ""} ${esc(quests.find((q) => q.id === d.quest)?.title || "משימה")}${d.status === "yes" ? ` <b>+${esc(d.got)}</b>` : ""}</li>`).join("")}</ul>` : ""}
+      <p class="small">על משימה מהמנכ״ל מקבלים נקודות אחרי שהוא מאשר. הנקודות הן לכיף, ולא כסף.</p></div>`;
+  },
+  early: () => `<div class="earlyp"><p class="note">🤫 המשחקים האלה עוד לא באתר. רק עובדים רואים אותם, אז לא שולחים את הקישור לאף אחד. מה שתכתבו יעזור לנו לתקן לפני שכולם ישחקו.</p>${openEarly().map(sayTest).join("") || `<p class="empty">כרגע אין משחק חדש לבדוק.</p>`}</div>`,
   games: () => `<div class="shelfs">${GAMES.map((g) => { const web = WEB.some((w) => w.id === g.id); return `<article><img src="../${esc(g.cover)}" alt="" loading="lazy"><h3>${esc(g.name)}</h3><div><a data-play="${esc(g.id)}" href="${playAt(g)}" target="_blank" rel="noopener">${web ? "▶ לשחק" : "לעמוד המשחק"}</a><button data-better="${esc(g.id)}">💡 להציע שיפור</button></div></article>`; }).join("")}</div>`,
   idea: (game) => `<form data-f="idea" class="idea"><div class="kinds">${Object.entries(KIND).map(([k, [i, n]]) => `<label><input type="radio" name="kind" value="${k}" ${k === (game ? "better" : "new") ? "checked" : ""}><span><b>${i}</b>${n}</span></label>`).join("")}</div>
     <label class="which" ${game ? "" : "hidden"}>באיזה משחק?<select name="game">${sel(game)}</select></label>
@@ -157,7 +202,8 @@ const PAGE = {
     const p = mark(), x = played(), g = x && GAMES.find((y) => y.id === x.game), part = p.next ? Math.round(((p.sum - p.from) / (p.next[0] - p.from)) * 100) : 100;
     return `<div class="score">${g ? (ready(x) ? `<form data-f="play" class="idea"><h3>איך היה ב-${esc(g.name)}?</h3><div class="kinds">${Object.entries(MOOD).map(([k, [i, n]]) => `<label><input type="radio" name="mood" value="${k}" required><span><b>${i}</b>${n}</span></label>`).join("")}</div><label>מה כדאי שנדע? (לא חובה)<input name="text" maxlength="300" autocomplete="off"></label><button class="go">לשלוח ולקבל ${POINTS.play} נקודות</button></form>` : `<p class="note">פתחת את ${esc(g.name)}. אחרי ${PLAY_MIN} דקות של משחק אפשר לספר כאן איך היה, ולקבל נקודות.</p>`) : ""}
     <div class="big"><span>${p.icon}</span><div><h3>${p.name}: ${p.sum} נקודות</h3><div class="bar"><i></i></div><p>${p.next ? `עוד ${p.next[0] - p.sum} נקודות, והדרגה הבאה היא ${p.next[1]} ${p.next[2]}` : "הגעת לדרגה הכי גבוהה!"}</p></div></div>
-    <table><tr><th>על מה</th><th>כמה</th><th>נקודות</th></tr>${p.parts.map(([n, k, each]) => `<tr><td>${n}<small>${each} לכל אחד</small></td><td>${k}</td><td>${k * each}</td></tr>`).join("")}</table>
+    <table><tr><th>על מה</th><th>כמה</th><th>נקודות</th></tr>${p.parts.map(([n, k, each, all]) => `<tr><td>${n}<small>${each ? `${each} לכל אחד` : "כמה שכתוב על המשימה"}</small></td><td>${k}</td><td>${all}</td></tr>`).join("")}</table>
+    <p><button class="go" data-app="tasks">🎯 למשימות, ולעוד נקודות</button></p>
     <p class="small">משחק נחשב כשפותחים אותו מכאן, משחקים ${PLAY_MIN} דקות ומספרים איך היה. נספרים עד ${POINTS.daily} משחקים ו-${POINTS.daily} רעיונות חדשים ביום. הנקודות הן לכיף, ולא כסף.</p></div>`.replace("<i></i>", `<progress max="100" value="${part}"></progress>`);
   },
   month: () => `<form data-f="month" class="idea vote"><p>${vote ? `ההמלצה שלך החודש: <b>${esc(GAMES.find((g) => g.id === vote.game)?.name)}</b>. אפשר לשנות.` : `איזה משחק צריך להיות משחק החודש של ${new Date().toLocaleDateString("he-IL", { month: "long" })}?`} המנכ״ל רואה את כל ההמלצות ובוחר.</p>
@@ -225,8 +271,13 @@ async function poll() {
       me = fresh;
       if (await people()) { badge(); if (open === "chat") pick(now); }
       ideas = await F.list(`volunteers/${me.id}/ideas`);
+      const had = openEarly().length;
+      await records();
       score();
       if (open === "mine") $(".body").innerHTML = PAGE.mine();
+      // לא מחליפים חלון שכותבים בו
+      if (open === "tasks" && !$(".win details[open]")) $(".body").innerHTML = PAGE.tasks();
+      if (!open && had !== openEarly().length) { computer(); score(); }
     }
   } catch (e) { if (e.code !== "OFFLINE") fail(e); }
 }
@@ -254,6 +305,28 @@ const DO = {
     localStorage.removeItem("arcikid-team-play-" + me.id);
     await records();
     launch("points");
+    score();
+  },
+  async quest(d, f) {
+    const q = quests.find((x) => x.id === f.dataset.q), text = d.text.trim();
+    if (!q || !text) return;
+    try { await F.add(`volunteers/${me.id}/done`, { quest: q.id, text, status: "new", got: "0", reply: "" }, doneId(q)); } catch (e) { if (e.code === "PERMISSION_DENIED") return toast("זה לא נשמר. אפשר לנסות שוב אחר כך"); throw e; }
+    await records();
+    Sound("send");
+    toast(`נשלח למנכ״ל! כשהוא יאשר, יתווספו ${q.pts} נקודות`);
+    launch("tasks");
+    score();
+  },
+  async test(d, f) {
+    const g = openEarly().find((x) => x.id === f.dataset.g), was = tests.some((t) => t.id === g?.id);
+    if (!g) return;
+    const x = { game: g.id, mood: d.mood, good: d.good.trim(), bad: d.bad.trim() };
+    if (!x.good || !x.bad) return toast("כותבים משהו בשתי השאלות");
+    await F.save([`volunteers/${me.id}/early/${g.id}`, x, true]);
+    await records();
+    Sound("send");
+    toast(was ? "עודכן. תודה!" : `תודה! קיבלת ${g.pts} נקודות`);
+    launch("early");
     score();
   },
   async month(d) {
