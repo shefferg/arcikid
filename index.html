@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=look1">
+  <link rel="stylesheet" href="style.css?v=month1">
 </head>
 <body class="home">
   <header class="topbar">
@@ -69,6 +69,8 @@
   </div>
 
   <main class="wrap">
+    <section id="month" hidden></section>
+
     <section id="learn">
       <h2 class="section-title">🎓 לומדים בכיף</h2>
       <p class="section-sub">לא משחק - אפליקציה! לומדים מתמטיקה, אנגלית, מדעים ושחמט דרך משחקים קצרים.</p>
@@ -190,6 +192,7 @@
     }
   </script>
   <script src="rating.js"></script>
+  <script src="month.js?v=1"></script>
   <script>
     // share button for parents: the phone's share sheet, otherwise the link opens WhatsApp. No tracking.
     document.getElementById("share-btn").addEventListener("click", e => {
