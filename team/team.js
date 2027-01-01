@@ -1,0 +1,224 @@
+const F = makeFire("arcikid-team"), app = document.getElementById("app"), $ = (q, e = document) => e.querySelector(q);
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const KIND = { new: ["🎮", "משחק חדש"], better: ["✨", "שיפור למשחק"], bug: ["🐞", "משהו לא עובד"] };
+const STATUS = { new: "מחכה למנכ״ל", yes: "התקבל!", no: "לא הפעם", built: "נבנה!" };
+const WEB = window.ARCIKID_WEB_GAMES || [], DOWN = window.ARCIKID_GAMES || [];
+const GAMES = [...new Map([...DOWN, ...WEB].map((g) => [g.id, g])).values()];
+const TIPS = ["לשחק במשחק אחד ולמצוא בו דבר אחד שאפשר לשפר", "להמציא דמות חדשה למשחק שאוהבים", "לחפש משהו שלא עובד ולספר למנכ״ל", "לחשוב על משחק שעוד אין לנו", "לבדוק משחק בטלפון ולכתוב איך היה"];
+const APPS = { games: ["🕹️", "המשחקים"], idea: ["💡", "רעיון חדש"], chat: ["💬", "הצ'אט"], mine: ["📁", "הרעיונות שלי"] };
+const S = null; // בשביל avatar.js
+const NADAV = { id: "nadav", name: "נדב", g: "m", look: { bg: "#ffd0b0", skin: "#c98f62", hair: "#3b2417", style: "curly", shirt: "#e2662f", extra: "headset", glasses: 1 } };
+let me = null, chats = [], now = "ceo", ideas = [], open = "", timer = 0, tick = 0, active = 0;
+const chat = (k) => chats.find((c) => c.key === k), unread = () => chats.reduce((n, c) => n + c.unread, 0), seenKey = (c) => `arcikid-team-seen-${me.id}-${c.key}`;
+
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, wait = (ms) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
+const toast = (t) => { const b = $("#toast"); b.textContent = t; b.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => b.classList.remove("on"), 4500); };
+const when = (iso) => new Date(iso).toLocaleString("he-IL", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+const clock = () => new Date().toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
+const hello = () => { const h = new Date().getHours(); return h < 5 ? "לילה טוב" : h < 12 ? "בוקר טוב" : h < 18 ? "צהריים טובים" : "ערב טוב"; };
+function fail(e) {
+  Sound("no");
+  if (e.code === "LOGIN") return login("צריך להיכנס שוב");
+  if (e.code === "PERMISSION_DENIED" && me) return enter(); // אולי המשתמש נחסם באמצע
+  toast(e.message);
+}
+
+/* ---------- הכניסה לבניין */
+function login(note = "") {
+  me = null;
+  clearInterval(timer);
+  Room.lobby();
+  app.innerHTML = `<form class="badge" data-f="login"><div class="strap" aria-hidden="true"></div><header><img src="../favicon.svg" alt="" width="44" height="44"><div><b>כרטיס עובד</b><span dir="ltr">ArciKid</span></div><i class="led" aria-hidden="true"></i></header>
+  <h1>באים לעבודה?</h1><p>מעבירים כרטיס ונכנסים למשרד.</p>${note ? `<p class="note" role="alert">${esc(note)}</p>` : ""}
+  <label>שם משתמש<input name="user" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+  <label>סיסמה<input name="pass" type="password" dir="ltr" autocomplete="current-password" required></label>
+  <label class="check"><input type="checkbox" name="long"> לזכור אותי במכשיר הזה (רק אם הוא שלי)</label><button class="go">להעביר כרטיס</button></form>`;
+}
+function first() {
+  Room.lobby();
+  app.innerHTML = `<form class="badge" data-f="first"><div class="strap" aria-hidden="true"></div><header><img src="../favicon.svg" alt="" width="44" height="44"><div><b>היום הראשון בעבודה</b><span>${esc(me.name)}</span></div><i class="led ok" aria-hidden="true"></i></header>
+  <p>ברוכים הבאים לצוות! קודם בוחרים סיסמה חדשה, שהמנכ״ל לא יודע.</p>
+  <label>סיסמה חדשה (לפחות 8 תווים)<input name="a" type="password" dir="ltr" minlength="8" autocomplete="new-password" required></label>
+  <label>שוב אותה סיסמה<input name="b" type="password" dir="ltr" minlength="8" autocomplete="new-password" required></label>
+  <ul><li>ההודעות והרעיונות מגיעים למנכ״ל.</li><li>נדב, אחראי המתנדבים, הוא עובד מחשב (AI). המנכ״ל יכול לקרוא גם את השיחות איתו.</li><li>לא כותבים כאן כתובת, טלפון או סיסמאות.</li></ul><button class="go">להתחיל לעבוד</button></form>`;
+}
+async function enter(arrive) {
+  clearInterval(timer);
+  try { me = (await F.list("volunteers", { mine: ["login", F.uid()] }))[0]; } catch (e) { return login(e.code === "LOGIN" ? "" : e.message); }
+  if (!me || me.active !== true) { F.logout(); return login("הכרטיס הזה לא פעיל. אפשר לדבר עם המנכ״ל."); }
+  if (me.first) return first();
+  chats = [];
+  try { [, ideas] = await Promise.all([people(), F.list(`volunteers/${me.id}/ideas`)]); } catch (e) { return login(e.message); }
+  if (arrive) { $(".led")?.classList.add("ok"); Sound("beep"); document.body.classList.add("opened"); await wait(900); }
+  Room.desk(me.name, [...GAMES].sort(() => Math.random() - .5));
+  computer();
+  active = Date.now();
+  timer = setInterval(poll, 6000);
+}
+
+/* ---------- השיחות: המנכ"ל, נדב והקבוצות שהמנכ"ל פתח */
+async function people() {
+  const ids = (me.groups || "").split(",").filter(Boolean), groups = (await Promise.all(ids.map((id) => F.get("groups/" + id)))).filter((g) => g && !g.closed);
+  const want = [{ key: "ceo", name: "המנכ״ל", sub: "שיחה פרטית", path: `volunteers/${me.id}/messages`, mine: "vol" },
+    { key: "nadav", name: "נדב, אחראי המתנדבים", sub: "עובד מחשב (AI). המנכ״ל יכול לקרוא", path: `volunteers/${me.id}/coord`, mine: "vol" },
+    ...groups.map((g) => ({ key: g.id, name: g.name, sub: ["המנכ״ל", ...(g.coord ? ["נדב"] : []), g.people].filter(Boolean).join(", "), path: `groups/${g.id}/messages`, mine: me.id, group: true, coord: g.coord }))];
+  const same = JSON.stringify(want) === JSON.stringify(chats.map(({ msgs, unread, ...c }) => c));
+  if (same) return false;
+  chats = want.map((c) => ({ ...c, msgs: chat(c.key)?.msgs || [], unread: chat(c.key)?.unread || 0 }));
+  if (!chat(now)) now = "ceo";
+  await Promise.all(chats.filter((c) => !c.msgs.length).map(async (c) => {
+    c.msgs = await F.list(c.path, { last: 100 });
+    const seen = localStorage.getItem(seenKey(c)) || "";
+    c.unread = c.msgs.filter((m) => m.from !== c.mine && m.at > seen).length;
+  }));
+  return true;
+}
+
+/* ---------- המחשב שעל השולחן */
+const playAt = (g) => `../${WEB.some((w) => w.id === g.id) ? "web" : "games"}/${esc(g.id)}/`;
+function today() {
+  const g = (WEB.length ? WEB : GAMES)[Math.floor(Date.now() / 864e5) % (WEB.length || GAMES.length)];
+  return g ? `<section class="today"><img src="../${esc(g.cover)}" alt=""><span>המשחק לבדיקה היום<h2>${esc(g.name)}</h2><div><a href="${playAt(g)}" target="_blank" rel="noopener">▶ לשחק</a><button data-better="${esc(g.id)}">💡 להציע שיפור</button></div></span></section>` : "";
+}
+function computer() {
+  open = "";
+  app.innerHTML = `<div class="monitor"><div class="screen"><div class="boot" aria-hidden="true"><img src="../favicon.svg" alt="" width="84" height="84"><b>${hello()}, ${esc(me.name)}!</b><span><i></i></span></div>
+    <div class="desktop"><h1>${hello()}, ${esc(me.name)}!</h1><div class="icons">${Object.entries(APPS).map(([k, [i, n]]) => `<button data-app="${k}"><span>${i}</span>${n}<em hidden></em></button>`).join("")}</div>
+      <aside class="sticky"><b>רעיון להיום</b>${TIPS[new Date().getDate() % TIPS.length]}</aside>${today()}</div>
+    <section class="win" hidden><header><h2></h2><button data-close aria-label="לסגור את החלון">✕</button></header><div class="body"></div></section>
+    <footer><button class="logo" data-close aria-label="לשולחן העבודה"><img src="../favicon.svg" alt="" width="26" height="26"></button>${Object.entries(APPS).map(([k, [i, n]]) => `<button data-app="${k}" title="${n}" aria-label="${n}">${i}<em hidden></em></button>`).join("")}<span class="tray"><button id="mute"></button><time>${clock()}</time><button id="out">סיום משמרת</button></span></footer></div><div class="chin" dir="ltr">ArciKid</div></div><div class="stand" aria-hidden="true"></div>`;
+  mute(); badge();
+  Sound("boot");
+}
+const mute = () => { const b = $("#mute"); b.textContent = Sound.off ? "🔇" : "🔊"; b.setAttribute("aria-label", Sound.off ? "להפעיל צלילים" : "להשתיק צלילים"); };
+function badge() { document.querySelectorAll('[data-app="chat"] em').forEach((e) => { e.hidden = !unread(); e.textContent = unread(); }); }
+function seen() {
+  const c = chat(now);
+  c.unread = 0;
+  if (c.msgs.length) localStorage.setItem(seenKey(c), c.msgs.at(-1).at);
+  badge();
+}
+const sel = (id) => `<option value="">בכל האתר</option>${GAMES.map((g) => `<option value="${esc(g.id)}" ${g.id === id ? "selected" : ""}>${esc(g.name)}</option>`).join("")}`;
+const PAGE = {
+  games: () => `<div class="shelfs">${GAMES.map((g) => { const web = WEB.some((w) => w.id === g.id); return `<article><img src="../${esc(g.cover)}" alt="" loading="lazy"><h3>${esc(g.name)}</h3><div><a href="${playAt(g)}" target="_blank" rel="noopener">${web ? "▶ לשחק" : "לעמוד המשחק"}</a><button data-better="${esc(g.id)}">💡 להציע שיפור</button></div></article>`; }).join("")}</div>`,
+  idea: (game) => `<form data-f="idea" class="idea"><div class="kinds">${Object.entries(KIND).map(([k, [i, n]]) => `<label><input type="radio" name="kind" value="${k}" ${k === (game ? "better" : "new") ? "checked" : ""}><span><b>${i}</b>${n}</span></label>`).join("")}</div>
+    <label class="which" ${game ? "" : "hidden"}>באיזה משחק?<select name="game">${sel(game)}</select></label>
+    <label>מה הרעיון?<textarea name="text" rows="5" maxlength="1500" placeholder="מה עושים, ומה יהיה בזה כיף?" required></textarea></label><button class="go">לשלוח למנכ״ל</button></form>`,
+  chat: () => `<div class="chat"><nav id="people" aria-label="שיחות"></nav><div class="talk"><p id="with"></p><div id="msgs" aria-live="polite"></div><form data-f="say"><label class="sr" for="say">הודעה</label><textarea id="say" name="text" rows="1" maxlength="1000" placeholder="כותבים כאן" required></textarea><button class="go">שליחה</button></form></div></div>`,
+  mine: () => `<div class="files">${[...ideas].reverse().map((i) => { const g = GAMES.find((x) => x.id === i.game), k = KIND[i.kind] || ["", ""]; return `<article class="${esc(i.status)}"><span class="stamp">${STATUS[i.status] || ""}</span><h3>${k[0]} ${k[1]}${g ? ": " + esc(g.name) : ""}</h3><p>${esc(i.text)}</p>${i.reply ? `<p class="reply"><b>המנכ״ל:</b> ${esc(i.reply)}</p>` : ""}<time>${when(i.at)}</time></article>`; }).join("") || `<p class="empty">התיקייה עוד ריקה.<br><button class="go" data-app="idea">לרעיון הראשון שלי</button></p>`}</div>`,
+};
+function launch(k, arg) {
+  open = k;
+  const w = $(".win");
+  w.hidden = !k;
+  $(".desktop").toggleAttribute("inert", !!k);
+  document.querySelectorAll("footer [data-app]").forEach((b) => b.toggleAttribute("aria-current", b.dataset.app === k));
+  if (!k) return;
+  $("h2", w).textContent = APPS[k].join(" ");
+  $(".body", w).innerHTML = PAGE[k](arg);
+  w.classList.remove("pop"); void w.offsetWidth; w.classList.add("pop");
+  if (k === "chat") { now = arg || (chat(now).unread ? now : chats.find((c) => c.unread)?.key || now); pick(now); }
+  ($("textarea", w) && matchMedia("(pointer: fine)").matches ? $("textarea", w) : $("[data-close]", w)).focus({ preventScroll: true });
+}
+function pick(k) {
+  now = k;
+  active = Date.now();
+  seen();
+  const c = chat(k);
+  $("#with").textContent = c.sub + (k === "nadav" ? ". עונה כשהמשרד של המנכ״ל פתוח, ולפעמים זה לוקח דקה." : c.coord ? ". כדי שנדב יענה כותבים \"נדב\" בהודעה." : "");
+  drawPeople();
+  drawMsgs(true);
+}
+function drawPeople() {
+  const b = $("#people");
+  if (b) b.innerHTML = chats.map((c) => `<button data-talk="${esc(c.key)}" ${c.key === now ? "aria-current" : ""}>${c.key === "nadav" ? avatar(NADAV) : `<span class="pic">${c.group ? "👥" : "👑"}</span>`}<span>${esc(c.name.split(",")[0])}</span><em ${c.unread ? "" : "hidden"}>${c.unread}</em></button>`).join("");
+}
+function drawMsgs(down) {
+  const b = $("#msgs"), c = chat(now), by = (m) => (m.from === c.mine ? "אני" : m.from === "ceo" ? "המנכ״ל" : m.from === "coord" ? "נדב" : m.name);
+  if (!b) return;
+  const end = down || b.scrollHeight - b.scrollTop - b.clientHeight < 60;
+  b.innerHTML = c.msgs.map((m) => `<div class="m ${m.from === c.mine ? "mine" : ""}"><b>${esc(by(m))}</b><p>${esc(m.text)}</p><time>${when(m.at)}</time></div>`).join("") || `<p class="empty">עוד אין הודעות. אפשר להגיד שלום!</p>`;
+  if (end) b.scrollTop = 1e9;
+}
+async function news(k, down) {
+  const c = chat(k), more = await F.list(c.path, c.msgs.length ? { after: c.msgs.at(-1).at } : {});
+  const have = new Set(c.msgs.map((m) => m.id)), add = more.filter((m) => !have.has(m.id));
+  if (!add.length) return;
+  c.msgs.push(...add);
+  active = Date.now();
+  const others = add.filter((m) => m.from !== c.mine).length;
+  if (others) Sound("msg");
+  if (open === "chat" && now === k && !document.hidden) { drawMsgs(down); seen(); } else { c.unread += others; badge(); }
+  drawPeople();
+}
+async function poll() {
+  if (document.hidden || !me || !$(".monitor")) return;
+  Room.time();
+  $("footer time").textContent = clock();
+  try {
+    // השיחה שפתוחה מתעדכנת מהר, וכל השאר לאט, כדי לא לבזבז את המכסה החינמית
+    tick++;
+    const here = open === "chat" ? now : "";
+    if (here && (tick % 4 === 0 || Date.now() - active < 18e4)) await news(here);
+    if (tick % 6 === 0) await Promise.all(chats.filter((c) => c.key !== here).map((c) => news(c.key)));
+    if (tick % 15 === 0) {
+      const fresh = (await F.list("volunteers", { mine: ["login", F.uid()] }))[0];
+      if (!fresh?.active) return enter();
+      me = fresh;
+      if (await people()) { badge(); if (open === "chat") pick(now); }
+      ideas = await F.list(`volunteers/${me.id}/ideas`);
+      if (open === "mine") $(".body").innerHTML = PAGE.mine();
+    }
+  } catch (e) { if (e.code !== "OFFLINE") fail(e); }
+}
+
+const DO = {
+  async login(d) { await F.login(d.user, d.pass, !!d.long); await enter(true); },
+  async first(d) {
+    if (d.a !== d.b) return toast("שתי הסיסמאות לא זהות");
+    await F.password(d.a);
+    await F.edit("volunteers/" + me.id, { first: false });
+    await enter(true);
+  },
+  async say(d, f) {
+    if (!d.text.trim()) return;
+    const c = chat(now);
+    await F.add(c.path, { from: c.mine, ...(c.group && { name: me.name }), text: d.text.trim() });
+    f.reset();
+    Sound("send");
+    await news(c.key, true);
+  },
+  async idea(d) {
+    if (!d.text.trim()) return;
+    await F.add(`volunteers/${me.id}/ideas`, { kind: d.kind, game: d.kind === "new" ? "" : d.game, text: d.text.trim(), status: "new", reply: "" });
+    Sound("send");
+    toast("הרעיון נשלח למנכ״ל. תודה!");
+    ideas = await F.list(`volunteers/${me.id}/ideas`);
+    launch("mine");
+  },
+};
+document.addEventListener("submit", async (ev) => {
+  const f = ev.target, b = $("button.go", f);
+  ev.preventDefault();
+  if (b.disabled) return;
+  b.disabled = true;
+  try { await DO[f.dataset.f](Object.fromEntries(new FormData(f)), f); } catch (e) { fail(e); }
+  b.disabled = false;
+});
+document.addEventListener("change", (ev) => { if (ev.target.name === "kind") $(".which").hidden = ev.target.value === "new"; });
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && open) launch("");
+  if (ev.target.id === "say" && ev.key === "Enter" && !ev.shiftKey && !ev.isComposing && matchMedia("(pointer: fine)").matches) { ev.preventDefault(); ev.target.form.requestSubmit(); }
+});
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  if (b.dataset.talk) { Sound("pop"); pick(b.dataset.talk); }
+  else if (b.dataset.app) { Sound("open"); launch(b.dataset.app); }
+  else if (b.dataset.better) { Sound("open"); launch("idea", b.dataset.better); }
+  else if ("close" in b.dataset) { Sound("pop"); launch(""); }
+  else if (b.id === "mute") { Sound.off = !Sound.off; localStorage.setItem("arcikid-team-mute", Sound.off ? "1" : "0"); mute(); Sound("pop"); }
+  else if (b.id === "out") { F.logout(); login("להתראות, ותודה על העבודה!"); }
+});
+document.addEventListener("visibilitychange", poll);
+F.uid() ? enter() : login();
