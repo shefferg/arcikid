@@ -3,6 +3,13 @@
 // ARCIKID_GAMES: downloaded to Windows. Page: games/<id>/ with index.html and img/.
 window.ARCIKID_WEB_GAMES = [
   {
+    id: "legend-of-speed",
+    name: "אגדת המהירות",
+    cover: "games/legend-of-speed/img/cover.jpg?v=1.0",
+    blurb: "חדש! מירוץ ניאון בתלת ממד: 5 מכוניות, מצב על חילזון ועד טיל הזהב, ו-4 מפות עם קפיצות, קרח ולבה. אוספים מטבעות, משדרגים ולוחצים על הטורבו מול קהל שמעודד! במחשב, בטלפון או בטאבלט, וגם עם ג'ויסטיק.",
+    tags: ["דפדפן", "טלפון וטאבלט", "מירוצים", "גילאי 6-12"],
+  },
+  {
     id: "animal-battle",
     name: "קרב החיות הנדירות",
     cover: "games/animal-battle/img/cover.jpg?v=1.0",
