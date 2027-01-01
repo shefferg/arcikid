@@ -25,6 +25,7 @@ function fail(e) {
 }
 
 /* ---------- הכניסה לבניין */
+const home = `<a class="home" href="../">🏠 חזרה לאתר ArciKid</a>`;
 function login(note = "") {
   me = null;
   clearInterval(timer);
@@ -33,10 +34,10 @@ function login(note = "") {
   <h1>באים לעבודה?</h1><p>מעבירים כרטיס ונכנסים למשרד.</p>${note ? `<p class="note" role="alert">${esc(note)}</p>` : ""}
   <label>שם משתמש<input name="user" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
   <label>סיסמה<input name="pass" type="password" dir="ltr" autocomplete="current-password" required></label>
-  <label class="check"><input type="checkbox" name="long"> לזכור אותי במכשיר הזה (רק אם הוא שלי)</label><button class="go">להעביר כרטיס</button><p class="or">עוד אין לך כרטיס?</p><button type="button" class="ask" id="join">🙋 אני רוצה לעבוד ב-ArciKid</button></form>`;
+  <label class="check"><input type="checkbox" name="long"> לזכור אותי במכשיר הזה (רק אם הוא שלי)</label><button class="go">להעביר כרטיס</button><p class="or">עוד אין לך כרטיס?</p><button type="button" class="ask" id="join">🙋 אני רוצה לעבוד ב-ArciKid</button>${home}</form>`;
 }
 const cardTop = (t, s) => `<div class="strap" aria-hidden="true"></div><header><img src="../favicon.svg" alt="" width="44" height="44"><div><b>${t}</b><span>${s}</span></div><i class="led" aria-hidden="true"></i></header>`;
-const back = `<button type="button" class="ask" id="back">חזרה לדלת</button>`;
+const back = `<button type="button" class="ask" id="back">חזרה לדלת</button>${home}`;
 function join() {
   Room.lobby();
   if (Date.now() - Number(localStorage.getItem("arcikid-team-asked") || 0) < 7 * 864e5) return asked();
@@ -60,7 +61,7 @@ function first() {
   <p>ברוכים הבאים לצוות! קודם בוחרים סיסמה חדשה, שהמנכ״ל לא יודע.</p>
   <label>סיסמה חדשה (לפחות 8 תווים)<input name="a" type="password" dir="ltr" minlength="8" autocomplete="new-password" required></label>
   <label>שוב אותה סיסמה<input name="b" type="password" dir="ltr" minlength="8" autocomplete="new-password" required></label>
-  <ul><li>ההודעות והרעיונות מגיעים למנכ״ל.</li><li>נדב, אחראי העובדים, הוא עובד מחשב (AI). המנכ״ל יכול לקרוא גם את השיחות איתו.</li><li>לא כותבים כאן כתובת, טלפון או סיסמאות.</li></ul><button class="go">להתחיל לעבוד</button></form>`;
+  <ul><li>ההודעות והרעיונות מגיעים למנכ״ל.</li><li>נדב, אחראי העובדים, הוא עובד מחשב (AI). המנכ״ל יכול לקרוא גם את השיחות איתו.</li><li>לא כותבים כאן כתובת, טלפון או סיסמאות.</li></ul><button class="go">להתחיל לעבוד</button>${home}</form>`;
 }
 async function enter(arrive) {
   clearInterval(timer);
@@ -133,7 +134,7 @@ function computer() {
     <div class="desktop"><h1>${hello()}, ${esc(me.name)}! <button class="pts" data-app="points"></button></h1><div class="icons">${Object.entries(APPS).map(([k, [i, n]]) => `<button data-app="${k}"><span>${i}</span>${n}<em hidden></em></button>`).join("")}</div>
       <aside class="sticky"><b>רעיון להיום</b>${TIPS[new Date().getDate() % TIPS.length]}</aside>${today()}</div>
     <section class="win" hidden><header><h2></h2><button data-close aria-label="לסגור את החלון">✕</button></header><div class="body"></div></section>
-    <footer><button class="logo" data-close aria-label="לשולחן העבודה"><img src="../favicon.svg" alt="" width="26" height="26"></button>${Object.entries(APPS).map(([k, [i, n]]) => `<button data-app="${k}" title="${n}" aria-label="${n}">${i}<em hidden></em></button>`).join("")}<span class="tray"><button id="mute"></button><time>${clock()}</time><button id="out">סיום משמרת</button></span></footer></div><div class="chin" dir="ltr">ArciKid</div></div><div class="stand" aria-hidden="true"></div>`;
+    <footer><button class="logo" data-close aria-label="לשולחן העבודה"><img src="../favicon.svg" alt="" width="26" height="26"></button>${Object.entries(APPS).map(([k, [i, n]]) => `<button data-app="${k}" title="${n}" aria-label="${n}">${i}<em hidden></em></button>`).join("")}<span class="tray"><a class="site" href="../" title="חזרה לאתר ArciKid">🏠 לאתר</a><button id="mute"></button><time>${clock()}</time><button id="out">סיום משמרת</button></span></footer></div><div class="chin" dir="ltr">ArciKid</div></div><div class="stand" aria-hidden="true"></div>`;
   mute(); badge();
   Sound("boot");
 }
