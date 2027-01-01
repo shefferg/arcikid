@@ -1,9 +1,9 @@
-/* ציור הקרב: מפה, חיות, חלקיקים. תמונה חסרה מוחלפת בציור פשוט */
+/* ציור הקרב: חלקיקים ומספרים, וגם מפה וחיות בשני ממדים כשאין draw3d.js או WebGL. תמונה חסרה מוחלפת בציור פשוט */
 (function () {
   'use strict';
   var AB = window.AB, SIZE = 350, img = {}, tint = {}, parts = [], nums = [], rings = [], shake = 0, amb = [], clock = 0, view = null;
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var D = AB.draw = { status: {}, parts: parts };
+  var T3 = AB.draw3d, D = AB.draw = { status: {}, parts: parts };
 
   function load(key, src) {
     var i = new Image(); D.status[key] = 'loading';
@@ -18,6 +18,7 @@
   D.load = function () {
     AB.IDS.forEach(function (id) { load(id, 'assets/' + id + '.png'); });
     AB.MAP_IDS.forEach(function (id) { load('map_' + id, 'assets/map_' + id + '.jpg'); });
+    if (T3) { T3.init(document.querySelector('#cv')); T3.warm(); }
   };
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -29,7 +30,7 @@
   }
   function ring(x, y, r, c, l, w) { rings.push({ x: x, y: y, r: r, c: c, t: l, l: l, w: w || 14 }); }
 
-  D.reset = function () { parts.length = nums.length = rings.length = amb.length = 0; shake = 0; };
+  D.reset = function () { parts.length = nums.length = rings.length = amb.length = 0; shake = 0; if (T3) T3.reset(); };
 
   D.event = function (e, b) {
     var a = e.f.a, y = e.y + 150 * a.size, x = e.x;
@@ -58,14 +59,14 @@
         if (e.id === 'phoenix') { spark(x, y, 60, ['#ff5a1a', '#ff9a2b', '#ffe08a'], { v: 700, life: 0.8, s: 26, g: 500, add: true }); ring(x, y, 340, '#ff9a2b', 0.5, 30); }
         else if (e.id === 'fox') { fw = e.tx > x ? 0 : Math.PI; spark(x, y, 100, ['#ffffff', '#bfe9ff', '#7fd4ff'], { v: 1700, life: 0.75, s: 15, dir: fw, spread: 0.32, h: 100 }); ring(x, y, 260, '#bfe9ff', 0.5, 20); }
         else if (e.id === 'lion') { [220, 420, 640].forEach(function (r, i) { ring(x, y, r, i % 2 ? '#fff6c9' : '#ffd84d', 0.45 + i * 0.12, 26); }); spark(x, y, 46, ['#fff6c9', '#ffd84d'], { v: 1000, life: 0.7, s: 15, add: true }); }
-        else if (e.id === 'dragon') { spark(x + e.face * 130, y + 20, 100, ['#ff3c00', '#ff8a1a', '#ffdf7a'], { v: 1500, life: 0.5, s: 36, dir: fw, spread: 0.2, add: true }); }
+        else if (e.id === 'dragon') { spark(x + e.face * (T3 && T3.ok ? 190 : 130), y + 20, 100, ['#ff3c00', '#ff8a1a', '#ffdf7a'], { v: 1500, life: 0.5, s: 36, dir: fw, spread: 0.2, add: true }); }
         else { spark(x + e.face * 170, y, 46, ['#ff2f55', '#ffc2d4', '#ffffff'], { v: 800, life: 0.6, s: 20, g: -900 }); rings.push({ bite: e.face, f: e.f, c: '#ffe3ea', t: 0.32, l: 0.32 }); }
         break;
     }
   };
 
   D.tick = function (dt, b) {
-    clock += dt; shake = Math.max(0, shake - 40 * dt);
+    clock += dt; shake = Math.max(0, shake - 40 * dt); if (T3 && T3.ok) T3.tick(dt, b);
     var i, p;
     for (i = parts.length - 1; i >= 0; i--) { p = parts[i]; p.t -= dt; if (p.t <= 0) { parts.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.vx *= 1 - 1.5 * dt; if (p.y < 0) p.y = 0; }
     for (i = nums.length - 1; i >= 0; i--) { p = nums[i]; p.t -= dt; p.y += 110 * dt; if (p.t <= 0) nums.splice(i, 1); }
@@ -97,9 +98,10 @@
     x.fillStyle = '#fff'; x.beginPath(); x.arc(0.27 * s, -0.64 * s, 0.035 * s, 0, 7); x.fill(); x.fillStyle = '#111'; x.beginPath(); x.arc(0.28 * s, -0.64 * s, 0.018 * s, 0, 7); x.fill();
   }
 
-  function fighter(x, f, player) {
+  function fighter(x, f, player, solid) {      // solid: the animal itself is already drawn in 3D, only the signs are left
     var k = view.scale, s = SIZE * f.a.size, t = clock + (player ? 0 : 1.3), ph;
-    x.save(); x.scale(1, 1);
+    x.save();
+    if (solid) x.translate(f.x, -f.y); else {
     // shadow
     x.fillStyle = 'rgba(0,0,0,.35)'; var sh = Math.max(0.45, 1 - f.y / 500);
     x.beginPath(); x.ellipse(f.x, 4, s * 0.36 * sh, s * 0.06 * sh, 0, 0, 7); x.fill();
@@ -137,6 +139,7 @@
     x.restore();
     if (f.frozen > 0) { x.fillStyle = 'rgba(150,220,255,.32)'; x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 4; x.beginPath(); x.moveTo(-s * 0.42, 6); x.lineTo(-s * 0.46, -s * 0.6); x.lineTo(-s * 0.2, -s * 0.98); x.lineTo(s * 0.24, -s * 0.95); x.lineTo(s * 0.46, -s * 0.55); x.lineTo(s * 0.43, 6); x.closePath(); x.fill(); x.stroke(); }
     if (f.shielding) { var gl = x.createRadialGradient(0, -s * 0.45, s * 0.3, 0, -s * 0.45, s * 0.62); gl.addColorStop(0, 'rgba(120,200,255,.05)'); gl.addColorStop(1, 'rgba(140,215,255,.6)'); x.globalAlpha = 0.45 + f.stamina / 200; x.fillStyle = gl; x.strokeStyle = '#d8f2ff'; x.lineWidth = 5; x.beginPath(); x.arc(0, -s * 0.45, s * 0.6, 0, 7); x.fill(); x.stroke(); x.globalAlpha = 1; }
+    }
     if ((f.blind > 0 || f.down) && f.frozen <= 0) for (var i = 0; i < 4; i++) { var an = t * 4 + i * 1.57; star(x, Math.cos(an) * 75, (f.down ? -s * 0.5 : -s * 1.02) + Math.sin(an) * 18, 14, '#ffe45c'); }
     if (player && !f.down) { var by = -s * 1.1 - 14 + Math.sin(t * 5) * 6, u = Math.max(16, 9 / k); x.fillStyle = '#5dff9b'; x.strokeStyle = '#0b3d22'; x.lineWidth = 4; x.beginPath(); x.moveTo(-u, by - u); x.lineTo(u, by - u); x.lineTo(0, by + u * 0.5); x.closePath(); x.stroke(); x.fill(); }
     x.restore();
@@ -145,9 +148,10 @@
 
   D.render = function (b) {
     if (!view) return;
-    var x = view.x, w = view.w, h = view.h, k = view.scale, m = AB.MAPS[b.map], bg = img['map_' + b.map], i, p;
+    var x = view.x, w = view.w, h = view.h, k = view.scale, m = AB.MAPS[b.map], bg = img['map_' + b.map], i, p, solid = !!T3 && T3.ready(b), sk = calm ? 0 : shake, sx = rnd(-sk, sk) * k, sy = rnd(-sk, sk) * 0.6 * k, cam = solid ? T3.cam(view) : { z: 1, c: 0 };
     x.setTransform(view.dpr, 0, 0, view.dpr, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.imageSmoothingQuality = 'high';
-    if (bg) { var q = Math.max(w / bg.width, h / bg.height); x.drawImage(bg, (w - bg.width * q) / 2, h - bg.height * q, bg.width * q, bg.height * q); }
+    if (solid) { x.clearRect(0, 0, w, h); T3.render(b, view, cam, sx, sy, bg); }
+    else if (bg) { var q = Math.max(w / bg.width, h / bg.height); x.drawImage(bg, (w - bg.width * q) / 2, h - bg.height * q, bg.width * q, bg.height * q); }
     else {
       var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, m.sky[0]); g.addColorStop(1, m.sky[1]); x.fillStyle = g; x.fillRect(0, 0, w, h);
       x.fillStyle = 'rgba(0,0,0,.16)'; x.beginPath(); x.moveTo(0, h); for (i = 0; i <= 8; i++) x.lineTo(w * i / 8, h * (0.5 + 0.13 * Math.sin(i * 2.3 + m.root))); x.lineTo(w, h); x.fill();
@@ -155,10 +159,9 @@
     }
     x.fillStyle = m.dust; amb.forEach(function (a) { x.globalAlpha = 0.55; x.beginPath(); x.arc(a.x * w, a.y * h, a.s * Math.max(0.5, k), 0, 7); x.fill(); }); x.globalAlpha = 1;
 
-    var sk = calm ? 0 : shake;
-    x.translate(w / 2 + rnd(-sk, sk) * k, view.ground + rnd(-sk, sk) * 0.6 * k); x.scale(k, k);
+    k *= cam.z; x.translate(w / 2 + sx - cam.c * k, view.ground + sy); x.scale(k, k);
     var first = b.p.atkT > 0 || b.p.spT > 0 ? b.e : b.p, second = first === b.p ? b.e : b.p;
-    fighter(x, first, first === b.p); fighter(x, second, second === b.p);
+    fighter(x, first, first === b.p, solid); fighter(x, second, second === b.p, solid);
 
     rings.forEach(function (r) {
       var u = 1 - r.t / r.l; x.globalAlpha = 1 - u; x.strokeStyle = r.c;
