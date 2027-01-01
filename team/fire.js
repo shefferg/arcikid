@@ -57,7 +57,8 @@ function makeFire(KEEP) {
   }
 
   /* ---------- מסמכים */
-  const enc = (v) => (typeof v === "boolean" ? { booleanValue: v } : { stringValue: String(v) });
+  const enc = (v) => (typeof v === "boolean" ? { booleanValue: v } : Array.isArray(v) ? { arrayValue: { values: v.map(enc) } }
+    : v && typeof v === "object" ? { mapValue: { fields: fields(v) } } : { stringValue: String(v) });
   const dec = (d) => ({ id: d.name.split("/").pop(), ...Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, Object.values(v)[0]])) });
   const fields = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, enc(v)]));
   const commit = (...writes) => call(`${DB}${ROOT}:commit`, { writes }, true);
@@ -104,6 +105,10 @@ function makeFire(KEEP) {
       e.message = "הבקשה לא נשלחה. אולי כבר הגיעו היום הרבה בקשות. אפשר לנסות שוב מחר";
       throw e;
     },
+    // בלי משתמש: האם מותר לקרוא את זה. כך המשרד יודע איזו גרסה של כללי הגישה מודבקת
+    async allowed(path) {
+      try { await call(`${DB}${ROOT}:batchGet`, { documents: [`${ROOT}/${path}`] }); return true; } catch (e) { if (e.code === "OFFLINE") throw e; return false; }
+    },
     async get(path) {
       const j = await call(`${DB}${ROOT}:batchGet`, { documents: [`${ROOT}/${path}`] }, true);
       return j[0]?.found ? dec(j[0].found) : null;
@@ -117,12 +122,15 @@ function makeFire(KEEP) {
 }
 
 // נקודות לפי תרומה. השעה נרשמת בשרת, אז אי אפשר להרוויח יותר מהמכסה של יום אחד
-const POINTS = { sent: 2, yes: 20, built: 50, play: 5, vote: 5, daily: 3 };
+const POINTS = { sent: 2, yes: 20, built: 50, play: 5, vote: 5, daily: 3, early: 15, most: 200 };
 const LEVELS = [[0, "🌱", "נבט"], [30, "⭐", "כוכב"], [100, "🚀", "רקטה"], [250, "🏆", "גביע"], [600, "👑", "אגדה"]];
-function teamPoints(ideas = [], plays = [], votes = []) {
+// done: משימות שהעובד/ת סיימו (המנכ"ל מאשר וקובע got). tests: בדיקות של משחקים לפני כולם. early: המשחקים האלה מהלוח
+function teamPoints({ ideas = [], plays = [], votes = [], done = [], tests = [], early = [] } = {}) {
   const capped = (list) => { const day = {}; return list.filter((x) => (day[String(x.at).slice(0, 10)] = (day[String(x.at).slice(0, 10)] || 0) + 1) <= POINTS.daily).length; };
   const has = (s) => ideas.filter((i) => i.status === s).length;
-  const parts = [["רעיונות שנבנו", has("built"), POINTS.built], ["רעיונות שהתקבלו", has("yes"), POINTS.yes], ["רעיונות שנשלחו", capped(ideas), POINTS.sent], ["משחקים שנבדקו", capped(plays), POINTS.play], ["המלצות למשחק החודש", votes.length, POINTS.vote]];
-  const sum = parts.reduce((n, [, k, p]) => n + k * p, 0), at = LEVELS.findLastIndex((l) => sum >= l[0]);
+  const ok = done.filter((d) => d.status === "yes"), worth = (t) => Math.min(POINTS.most, Number(early.find((g) => g.id === t.id)?.pts) || 0), tried = tests.filter(worth);
+  const parts = [["משימות שהושלמו", ok.length, 0, ok.reduce((n, d) => n + Math.min(POINTS.most, Number(d.got) || 0), 0)], ["משחקים שבדקת לפני כולם", tried.length, 0, tried.reduce((n, t) => n + worth(t), 0)],
+    ...[["רעיונות שנבנו", has("built"), POINTS.built], ["רעיונות שהתקבלו", has("yes"), POINTS.yes], ["רעיונות שנשלחו", capped(ideas), POINTS.sent], ["משחקים שנבדקו", capped(plays), POINTS.play], ["המלצות למשחק החודש", votes.length, POINTS.vote]].map(([n, k, p]) => [n, k, p, k * p])];
+  const sum = parts.reduce((n, p) => n + p[3], 0), at = LEVELS.findLastIndex((l) => sum >= l[0]);
   return { sum, parts, icon: LEVELS[at][1], name: LEVELS[at][2], from: LEVELS[at][0], next: LEVELS[at + 1] || null };
 }
