@@ -115,3 +115,14 @@ function makeFire(KEEP) {
       { update: { name: `${ROOT}/names/${user}`, fields: fields({ n }) } }),
   };
 }
+
+// נקודות לפי תרומה. השעה נרשמת בשרת, אז אי אפשר להרוויח יותר מהמכסה של יום אחד
+const POINTS = { sent: 2, yes: 20, built: 50, play: 5, vote: 5, daily: 3 };
+const LEVELS = [[0, "🌱", "נבט"], [30, "⭐", "כוכב"], [100, "🚀", "רקטה"], [250, "🏆", "גביע"], [600, "👑", "אגדה"]];
+function teamPoints(ideas = [], plays = [], votes = []) {
+  const capped = (list) => { const day = {}; return list.filter((x) => (day[String(x.at).slice(0, 10)] = (day[String(x.at).slice(0, 10)] || 0) + 1) <= POINTS.daily).length; };
+  const has = (s) => ideas.filter((i) => i.status === s).length;
+  const parts = [["רעיונות שנבנו", has("built"), POINTS.built], ["רעיונות שהתקבלו", has("yes"), POINTS.yes], ["רעיונות שנשלחו", capped(ideas), POINTS.sent], ["משחקים שנבדקו", capped(plays), POINTS.play], ["המלצות למשחק החודש", votes.length, POINTS.vote]];
+  const sum = parts.reduce((n, [, k, p]) => n + k * p, 0), at = LEVELS.findLastIndex((l) => sum >= l[0]);
+  return { sum, parts, icon: LEVELS[at][1], name: LEVELS[at][2], from: LEVELS[at][0], next: LEVELS[at + 1] || null };
+}
