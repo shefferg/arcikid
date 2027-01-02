@@ -85,7 +85,7 @@
     if (t === null) return "";
     if (t.c <= 0) return "מה דעתכם? דרגו את המשחק!";
     const avg = Math.max(1, Math.min(3, (t.p - t.m) / t.c));
-    return "ממוצע: ★ " + avg.toFixed(1) + " מתוך 3" + (t.c >= SHOW_COUNT_FROM ? " (" + t.c + " דירוגים)" : "");
+    return "ממוצע: ★ " + avg.toFixed(1) + (t.c >= SHOW_COUNT_FROM ? " (" + t.c + " דירוגים)" : "");
   }
 
   function build(el) {
