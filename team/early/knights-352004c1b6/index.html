@@ -25,9 +25,12 @@
 </script>
 <script src="Build/WebGL.loader.js?v=1.0.0"></script>
 <script>
-  var canvas = document.getElementById('unity-canvas');
-  createUnityInstance(canvas, { dataUrl: 'Build/WebGL.data.unityweb?v=1.0.0', frameworkUrl: 'Build/WebGL.framework.js.unityweb?v=1.0.0', codeUrl: 'Build/WebGL.wasm.unityweb?v=1.0.0', streamingAssetsUrl: 'StreamingAssets', companyName: 'ArciKid', productName: 'KnightsGame', productVersion: '1.0.0' },
-    function (p) { document.getElementById('fill').style.width = (p * 100) + '%'; })
+  var canvas = document.getElementById('unity-canvas'), fill = document.getElementById('fill');
+  // the game data comes in parts (the site takes only small files) and is joined here
+  var parts = ['Build/WebGL.data.unityweb.0?v=1.0.0', 'Build/WebGL.data.unityweb.1?v=1.0.0', 'Build/WebGL.data.unityweb.2?v=1.0.0', 'Build/WebGL.data.unityweb.3?v=1.0.0'], got = 0;
+  Promise.all(parts.map(function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status + ' ' + u); return r.arrayBuffer(); }).then(function (b) { got++; fill.style.width = (got / parts.length * 60) + '%'; return b; }); }))
+  .then(function (bs) { return createUnityInstance(canvas, { dataUrl: bs.length > 1 ? URL.createObjectURL(new Blob(bs)) : parts[0], frameworkUrl: 'Build/WebGL.framework.js.unityweb?v=1.0.0', codeUrl: 'Build/WebGL.wasm.unityweb?v=1.0.0', streamingAssetsUrl: 'StreamingAssets', companyName: 'ArciKid', productName: 'KnightsGame', productVersion: '1.0.0' },
+    function (p) { fill.style.width = (60 + p * 40) + '%'; }); })
   .then(function (u) { window.unity = u; document.getElementById('loading').style.display = 'none'; canvas.focus(); })
   .catch(function (e) { document.getElementById('msg').textContent = 'המשחק לא נטען במכשיר הזה. (' + e + ')'; });
   canvas.addEventListener('pointerdown', function () { canvas.focus(); });
