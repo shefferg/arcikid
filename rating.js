@@ -8,6 +8,7 @@
   const API = "https://abacus.jasoncameron.dev";
   const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const NS = DEV ? "arcikid-ratings-dev" : "arcikid-ratings";   // testing never touches the real counts
+  const SHOW_COUNT_FROM = 10;   // with fewer voters than this, only the average is shown, not how many voted
   const LABELS = ["", "ככה ככה", "טוב!", "מעולה!"];
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const save = r => { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} };
@@ -82,9 +83,9 @@
     const t = totals[id];
     if (t === undefined) return "טוען דירוגים...";
     if (t === null) return "";
-    if (t.c <= 0) return "עוד אין דירוגים - תהיו הראשונים!";
+    if (t.c <= 0) return "מה דעתכם? דרגו את המשחק!";
     const avg = Math.max(1, Math.min(3, (t.p - t.m) / t.c));
-    return "ממוצע: ★ " + avg.toFixed(1) + " מתוך 3 (" + (t.c === 1 ? "דירוג אחד" : t.c + " דירוגים") + ")";
+    return "ממוצע: ★ " + avg.toFixed(1) + " מתוך 3" + (t.c >= SHOW_COUNT_FROM ? " (" + t.c + " דירוגים)" : "");
   }
 
   function build(el) {
