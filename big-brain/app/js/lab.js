@@ -402,6 +402,7 @@ BB.lab = (function () {
     if (s.k === "info" || s.k === "ask") {
       if (s.demo) DEMOS[s.demo](canvas(stage));
       else if (s.circ) { const C = JSON.parse(JSON.stringify(s.circ)); const host = document.createElement("div"); host.className = "circ-host"; stage.appendChild(host); const re = () => renderCircuit(host, C, re); re(); }
+      else if (s.code) stage.innerHTML = `<div class="lab-code big">${s.code.map((l) => `<div${l[0] === ">" ? ` class="in"` : ""}>${esc(l.replace(/^>/, ""))}</div>`).join("")}</div>`;
       else if (s.pic) stage.innerHTML = `<div class="lab-pic">${s.pic}</div>`;
       else stage.classList.add("empty");
     } else SIMS[s.k](stage, ctrl, s);
@@ -899,5 +900,6 @@ BB.lab = (function () {
     });
   };
 
-  return { start, leave, driveSim, next, prev, answer, LAB, DEMOS, SIMS, circuitState, V, isLab: (s) => LAB.includes(s) };
+  const H = { later, anim, canvas, rrect, sky, ground, arrow, label, emoji, slider, bindSlider, say, win, fail, T, V }; // for lab2.js
+  return { H, start, leave, driveSim, next, prev, answer, LAB, DEMOS, SIMS, circuitState, V, isLab: (s) => LAB.includes(s) };
 })();

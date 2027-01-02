@@ -1,8 +1,8 @@
 // מוח גדול - offline cache (web version). Bump CACHE when files change.
-const CACHE = "bigbrain-1.2.0";
+const CACHE = "bigbrain-1.3.0";
 const FILES = [
-  "./", "index.html", "style.css?v=1.2.0", "manifest.webmanifest",
-  "js/data.js?v=1.2.0", "js/art.js?v=1.2.0", "js/audio.js?v=1.2.0", "js/play.js?v=1.2.0", "js/chess.js?v=1.2.0", "js/labdata.js?v=1.2.0", "js/lab.js?v=1.2.0", "js/app.js?v=1.2.0",
+  "./", "index.html", "style.css?v=1.3.0", "manifest.webmanifest",
+  "js/data.js?v=1.3.0", "js/art.js?v=1.3.0", "js/audio.js?v=1.3.0", "js/play.js?v=1.3.0", "js/chess.js?v=1.3.0", "js/labdata.js?v=1.3.0", "js/lab.js?v=1.3.0", "js/labdata2.js?v=1.3.0", "js/lab2.js?v=1.3.0", "js/app.js?v=1.3.0",
   "img/icon-192.png", "img/icon-512.png",
   ...["click", "correct", "wrong", "star", "coin", "levelup", "win", "timeup", "tick", "whoosh", "boing", "fart",
     "laugh", "unlock", "move", "capture", "music_home", "music_game"].map((n) => "sfx/" + n + ".mp3"),

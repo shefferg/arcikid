@@ -3,7 +3,7 @@
 window.BB = window.BB || {};
 
 (function () {
-  const VERSION = "1.2.0";
+  const VERSION = "1.3.0";
   const PUBLIC_URL = "https://shefferg.github.io/arcikid/big-brain/app/";
   const KEY = "bigbrain-v1";
   const $ = (s, root) => (root || document).querySelector(s);
@@ -17,10 +17,11 @@ window.BB = window.BB || {};
     const d = new Date(); d.setDate(d.getDate() + (offset || 0));
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
+  const perSubject = () => Object.fromEntries(Object.keys(BB.SUBJECTS).map((s) => [s, []]));
   function fresh() {
     return {
       v: 1, profile: null, entered: 0, points: 0,
-      stars: { math: [], english: [], science: [], chess: [], physics: [], robotics: [], electronics: [] }, best: { math: [], english: [], science: [], chess: [], physics: [], robotics: [], electronics: [] },
+      stars: perSubject(), best: perSubject(),
       chess: { games: 0, wins: 0 },
       streak: { count: 0, last: "", best: 0, bonusDay: "" },
       daily: { date: "", best: null, tries: 0 }, friends: { date: "", list: [] },
@@ -707,8 +708,8 @@ window.BB = window.BB || {};
     const demo = fresh();
     demo.profile = { name: "נועם", gender: "m", avatar: "🦊", since: today() };
     demo.points = 1240; demo.streak = { count: 4, last: today(), best: 6 };
-    demo.stars = { math: [3, 3, 2, 1], english: [3, 2, 2], science: [2, 1], chess: [3, 3, 2], physics: [3, 3, 2], robotics: [3, 2], electronics: [3, 3, 3, 2] };
-    demo.best = { math: [190, 170, 120, 80], english: [180, 120, 110], science: [100, 70], chess: [], physics: [], robotics: [], electronics: [] };
+    demo.stars = Object.assign(perSubject(), { math: [3, 3, 2, 1], english: [3, 2, 2], science: [2, 1], chess: [3, 3, 2], physics: [3, 3, 2], robotics: [3, 2], electronics: [3, 3, 3, 2], aviation: [3, 3, 2], coding: [3, 2], space: [3, 3, 3] });
+    demo.best = { math: [190, 170, 120, 80], english: [180, 120, 110], science: [100, 70], chess: [] }; demo.best = Object.assign(perSubject(), demo.best);
     demo.daily = { date: today(), best: 18.7, tries: 1 };
     demo.friends = { date: today(), list: [{ n: "מאיה", t: 16.2 }, { n: "יונתן", t: 24.9 }] };
     Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, demo);

@@ -158,11 +158,11 @@ BB.play = (function () {
   function labQ(subject, level, r) {
     const top = Math.max(3, level);
     const pool = BB.LABQ[subject].filter((q) => q[0] <= top).map((q) => q.slice(1))
-      .concat(...BB.LESSONS[subject].slice(0, top).map((l) => l.filter((s) => s.k === "ask").map((s) => [s.t, ...s.o, s.pic])));
+      .concat(...BB.LESSONS[subject].slice(0, top).map((l) => l.filter((s) => s.k === "ask").map((s) => [s.t, ...s.o, s.pic || "🧪", s.code])));
     const q = pick(r, pool), opts = shuffle(r, q.slice(1, 5)), T = BB.app.gtext;
     return {
       subject, texts: true, key: subject + q[0],
-      prompt: `<div class="q-pic small"><span class="pic">${q[5]}</span></div><div class="q-text sci">${esc(T(q[0]))}</div>`,
+      prompt: (q[6] ? `<div class="lab-code">${q[6].map((l) => `<div${l[0] === ">" ? ` class="in"` : ""}>${esc(l.replace(/^>/, ""))}</div>`).join("")}</div>` : `<div class="q-pic small"><span class="pic">${q[5]}</span></div>`) + `<div class="q-text sci">${esc(T(q[0]))}</div>`,
       answers: opts.map((o) => ({ html: `<span class="txt">${esc(T(o))}</span>` })),
       correct: opts.indexOf(q[1]), reveal: q[1],
     };
