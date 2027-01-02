@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>מוח גדול</title>
-<meta name="description" content="מוח גדול - לומדים מתמטיקה, אנגלית, מדעים ושחמט דרך משחקים קצרים וכיפיים">
+<meta name="description" content="מוח גדול - לומדים מתמטיקה, אנגלית, מדעים, שחמט, פיזיקה, רובוטיקה ואלקטרוניקה דרך משחקים קצרים וכיפיים">
 <meta name="theme-color" content="#2a1468">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=1.1.0">
+<link rel="stylesheet" href="style.css?v=1.2.0">
 </head>
 <body>
 <div id="bg" aria-hidden="true">
@@ -24,7 +24,7 @@
   <div class="splash-in">
     <div class="logo-mind" id="start-mind"></div>
     <h1 class="logo"><span>מוח</span> <span>גדול</span></h1>
-    <p class="tag">לומדים בכיף · מתמטיקה · אנגלית · מדעים · שחמט</p>
+    <p class="tag">לומדים בכיף · מתמטיקה · אנגלית · מדעים · שחמט<br>פיזיקה · רובוטיקה · אלקטרוניקה</p>
     <button class="btn huge" id="start-btn">▶ יאללה מתחילים!</button>
   </div>
 </section>
@@ -85,9 +85,17 @@
       <span class="s-icon">🔬</span><span class="s-name">מדעים</span><span class="s-level"></span><span class="s-stars"></span>
       <span class="s-deco">⚛</span></button>
     <button class="subject" data-s="chess" style="--g1:#b77bff;--g2:#5a35d6">
-      <span class="s-new">חדש!</span>
       <span class="s-icon">♟️</span><span class="s-name">שחמט</span><span class="s-level"></span><span class="s-stars"></span>
       <span class="s-deco">♞</span></button>
+  </div>
+  <h3 class="sub-head">🧪 המעבדה <span>חדש!</span></h3>
+  <div class="subjects lab3">
+    <button class="subject" data-s="physics" style="--g1:#ff8a5c;--g2:#c2339b">
+      <span class="s-icon">🚀</span><span class="s-name">פיזיקה</span><span class="s-level"></span><span class="s-stars"></span></button>
+    <button class="subject" data-s="robotics" style="--g1:#35d6d0;--g2:#2f62e0">
+      <span class="s-icon">🤖</span><span class="s-name">רובוטיקה</span><span class="s-level"></span><span class="s-stars"></span></button>
+    <button class="subject" data-s="electronics" style="--g1:#ffc62e;--g2:#f0662a">
+      <span class="s-icon">💡</span><span class="s-name">אלקטרוניקה</span><span class="s-level"></span><span class="s-stars"></span></button>
   </div>
   <button class="daily-card" id="daily-card">
     <span class="d-icon">⚡</span>
@@ -102,6 +110,7 @@
   <header class="topbar slim"><button class="chip icon to-home" aria-label="חזרה">➡️</button><h2 id="lv-title"></h2><span></span></header>
   <div class="lv-play" id="lv-play"><div><b>לשחק נגד ArciMind</b><small id="lv-wins"></small></div>
     <button class="btn go" data-play="0">קל</button><button class="btn home" data-play="1">מאתגר</button></div>
+  <button class="lv-quiz" id="lv-quiz"><span>⏱️</span><div><b>תרגול מהיר</b><small>60 שניות של שאלות, נקודות על כל תשובה!</small></div><i>▶</i></button>
   <div class="lv-map" id="lv-map"></div>
   <div class="spacer"></div>
 </section>
@@ -137,6 +146,17 @@
   <linearGradient id="cw-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffeec2"/><stop offset="1" stop-color="#f0b64a"/></linearGradient>
   <linearGradient id="cb-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b48cff"/><stop offset=".45" stop-color="#6b37d9"/><stop offset="1" stop-color="#2b0f78"/></linearGradient>
 </defs></svg>
+
+<!-- the lab: physics, robotics, electronics -->
+<section class="screen" id="lab">
+  <header class="g-top"><button class="chip icon" id="lab-quit" aria-label="יציאה">✖</button>
+    <div class="g-title" id="lab-title"></div><button class="chip icon" id="lab-say" aria-label="להשמיע שוב">🔊</button></header>
+  <div class="c-dots" id="lab-dots"></div>
+  <div class="c-panel lab-panel"><div class="c-face" id="lab-face"></div><div class="c-text" id="lab-text" aria-live="polite"></div></div>
+  <div class="lab-stage" id="lab-stage"></div>
+  <div class="lab-ctrl" id="lab-ctrl"></div>
+  <div class="c-acts" id="lab-acts"></div>
+</section>
 
 <!-- result -->
 <section class="screen" id="result"><div class="card r-box" id="r-box"></div><div class="spacer"></div></section>
@@ -188,11 +208,13 @@
 <div id="toast"></div>
 <canvas id="fx"></canvas>
 
-<script src="js/data.js?v=1.1.0"></script>
-<script src="js/art.js?v=1.1.0"></script>
-<script src="js/audio.js?v=1.1.0"></script>
-<script src="js/play.js?v=1.1.0"></script>
-<script src="js/chess.js?v=1.1.0"></script>
-<script src="js/app.js?v=1.1.0"></script>
+<script src="js/data.js?v=1.2.0"></script>
+<script src="js/art.js?v=1.2.0"></script>
+<script src="js/audio.js?v=1.2.0"></script>
+<script src="js/play.js?v=1.2.0"></script>
+<script src="js/chess.js?v=1.2.0"></script>
+<script src="js/labdata.js?v=1.2.0"></script>
+<script src="js/lab.js?v=1.2.0"></script>
+<script src="js/app.js?v=1.2.0"></script>
 </body>
 </html>

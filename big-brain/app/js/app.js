@@ -3,7 +3,7 @@
 window.BB = window.BB || {};
 
 (function () {
-  const VERSION = "1.1.0";
+  const VERSION = "1.2.0";
   const PUBLIC_URL = "https://shefferg.github.io/arcikid/big-brain/app/";
   const KEY = "bigbrain-v1";
   const $ = (s, root) => (root || document).querySelector(s);
@@ -20,7 +20,7 @@ window.BB = window.BB || {};
   function fresh() {
     return {
       v: 1, profile: null, entered: 0, points: 0,
-      stars: { math: [], english: [], science: [], chess: [] }, best: { math: [], english: [], science: [], chess: [] },
+      stars: { math: [], english: [], science: [], chess: [], physics: [], robotics: [], electronics: [] }, best: { math: [], english: [], science: [], chess: [], physics: [], robotics: [], electronics: [] },
       chess: { games: 0, wins: 0 },
       streak: { count: 0, last: "", best: 0, bonusDay: "" },
       daily: { date: "", best: null, tries: 0 }, friends: { date: "", list: [] },
@@ -48,6 +48,9 @@ window.BB = window.BB || {};
   function line(kind) { return gtext(pick(BB.LINES[kind])); }
   function totalStars(subj) { return (S.stars[subj] || []).reduce((a, b) => a + (b || 0), 0); }
   function unlockedLevel(subj) { let n = 1; const st = S.stars[subj] || []; while (n < 10 && (st[n - 1] || 0) > 0) n++; return n; }
+
+  const hasLessons = (s) => s === "chess" || BB.lab.isLab(s);
+  const isLesson = () => G.mode === "chess" || G.mode === "lesson";
 
   // ------------------------------------------------------------ screens
   let current = null;
@@ -257,7 +260,7 @@ window.BB = window.BB || {};
     $("#h-name").textContent = p.name;
     $("#h-rank").textContent = R.name;
     $("#h-points").textContent = S.points.toLocaleString("he-IL");
-    $("#h-stars").textContent = totalStars("math") + totalStars("english") + totalStars("science") + totalStars("chess");
+    $("#h-stars").textContent = Object.keys(BB.SUBJECTS).reduce((a, s) => a + totalStars(s), 0);
     const alive = S.streak.last === today() || S.streak.last === today(-1);
     $("#h-streak").textContent = alive ? S.streak.count : 0;
     $("#streak-chip").classList.toggle("hot", S.streak.last === today());
@@ -278,10 +281,10 @@ window.BB = window.BB || {};
       $("#rank-next").textContent = `עוד ${next.min - S.points} נקודות ל${next.name}!`;
     } else { $("#rank-bar").style.width = "100%"; $("#rank-next").textContent = gtext("הגעת לפסגה! {אתה|את} מוח מלך! 👑"); }
     // subject cards
-    ["math", "english", "science", "chess"].forEach((s) => {
+    Object.keys(BB.SUBJECTS).forEach((s) => {
       const c = $(`.subject[data-s="${s}"]`);
       $(".s-stars", c).textContent = `⭐ ${totalStars(s)}/30`;
-      $(".s-level", c).textContent = `${s === "chess" ? "שיעור" : "שלב"} ${unlockedLevel(s)}`;
+      $(".s-level", c).textContent = `${hasLessons(s) ? "שיעור" : "שלב"} ${unlockedLevel(s)}`;
     });
     $('.subject[data-s="chess"] .s-icon').innerHTML = BB.chess.piece("N");
     // daily
@@ -300,7 +303,7 @@ window.BB = window.BB || {};
     $("#levels").style.setProperty("--g1", sub.grad[0]); $("#levels").style.setProperty("--g2", sub.grad[1]);
     $("#lv-title").textContent = `${sub.icon} ${sub.name}`;
     const map = $("#lv-map"); map.innerHTML = "";
-    $("#lv-play").classList.toggle("show", s === "chess");
+    $("#lv-play").classList.toggle("show", s === "chess"); $("#lv-quiz").classList.toggle("show", BB.lab.isLab(s));
     if (s === "chess") $("#lv-wins").textContent = S.chess.wins ? `ניצחונות: ${S.chess.wins} 🏆` : "כל מהלך מקבל הסבר!";
     const open = unlockedLevel(s);
     for (let i = 1; i <= 10; i++) {
@@ -314,6 +317,7 @@ window.BB = window.BB || {};
          </button>`);
     }
     if (s === "chess") mindSay(open === 1 && !S.stars.chess[0] ? gtext("{מתחיל|מתחילה} משיעור 1? שם מכירים את הלוח והכלים ♟️") : gtext(`שיעור ${open} מחכה לך! או {בוא|בואי} לשחק נגדי ♟️`));
+    else if (BB.lab.isLab(s)) mindSay(gtext(`שיעור ${open} מחכה לך! ניסויים, משחקים ושאלות 🧪`));
     else mindSay(open === 1 && !S.stars[s][0] ? gtext(`{בחר|בחרי} את שלב 1 ונתחיל! כל משחק 60 שניות ⏱️`) : gtext(`שלב ${open} מחכה לך! {קדימה|קדימה} 🚀`));
     setTimeout(() => { const n = $(".node.open", map); if (n) n.scrollIntoView({ block: "center", behavior: "smooth" }); }, 80);
   }
@@ -325,11 +329,11 @@ window.BB = window.BB || {};
   function startGame(mode, subject, level) {
     Object.assign(G, { mode, subject, level, dur: 60, score: 0, correct: 0, answered: 0, combo: 0, maxCombo: 0, lock: false,
       recent: [], idx: 0, penalty: 0, over: false, lastTick: -1 });
-    G.list = mode === "daily" ? BB.play.dailySet(today()) : null;
+    G.practice = mode === "practice"; G.list = mode === "daily" ? BB.play.dailySet(today()) : null;
     show("game");
     const sub = mode === "daily" ? { name: "אתגר יומי", icon: "⚡", grad: ["#ffb800", "#ff5e3a"] } : BB.SUBJECTS[subject];
     $("#game").style.setProperty("--g1", sub.grad[0]); $("#game").style.setProperty("--g2", sub.grad[1]);
-    $("#g-title").textContent = mode === "daily" ? "⚡ אתגר יומי" : `${sub.icon} ${sub.name} · שלב ${level}`;
+    $("#g-title").textContent = mode === "daily" ? "⚡ אתגר יומי" : `${sub.icon} ${sub.name} · ${mode === "practice" ? "תרגול" : "שלב " + level}`;
     $("#g-score").textContent = "0"; $("#g-combo").textContent = "";
     $("#g-mind").innerHTML = BB.art.arcimind("");
     BB.audio.music("music_game");
@@ -379,7 +383,7 @@ window.BB = window.BB || {};
     box.classList.remove("in"); void box.offsetWidth; box.classList.add("in");
     box.innerHTML = q.prompt;
     const ans = $("#g-answers"); ans.innerHTML = "";
-    ans.className = "answers " + (q.answers.some((a) => a.pic) ? "pics" : q.subject === "science" ? "texts" : "");
+    ans.className = "answers " + (q.answers.some((a) => a.pic) ? "pics" : q.subject === "science" || q.texts ? "texts" : "");
     q.answers.forEach((a, i) => {
       ans.insertAdjacentHTML("beforeend", `<button class="ans" data-i="${i}" style="--d:${i * 60}ms">${a.html}</button>`);
     });
@@ -434,14 +438,15 @@ window.BB = window.BB || {};
     return 10 * Math.min(S.streak.count, 7);
   }
 
-  // a finished chess lesson
-  function chessDone(r) {
-    const before = rankOf(S.points), prev = S.stars.chess[r.level - 1] || 0, streakBonus = touchStreak();
+  // a finished lesson (chess or the lab subjects)
+  const chessDone = (r) => lessonDone("chess", r);
+  function lessonDone(subj, r) {
+    const before = rankOf(S.points), prev = S.stars[subj][r.level - 1] || 0, streakBonus = touchStreak();
     const pts = prev ? 30 : 100, starBonus = Math.max(0, r.stars - prev) * 25;
-    S.stars.chess[r.level - 1] = Math.max(prev, r.stars);
+    S.stars[subj][r.level - 1] = Math.max(prev, r.stars);
     S.points += pts + starBonus + streakBonus; S.stats.games++;
     save();
-    Object.assign(G, { mode: "chess", subject: "chess", level: r.level });
+    Object.assign(G, { mode: subj === "chess" ? "chess" : "lesson", subject: subj, level: r.level });
     showResult({ stars: r.stars, prevStars: prev, pts, starBonus, streakBonus, unlocked: !prev && r.level < 10,
       sub: r.miss ? `סיימת את השיעור! טעויות: ${r.miss}` : "סיימת את השיעור בלי אף טעות! 👏",
       rankUp: rankOf(S.points) > before ? rankOf(S.points) : 0 });
@@ -480,6 +485,9 @@ window.BB = window.BB || {};
       const pts = (first ? 50 : 0) + G.correct * 5;
       S.points += pts + streakBonus;
       res = { daily: true, time, newBest, pts, streakBonus, correct: G.correct };
+    } else if (G.mode === "practice") { // quick practice of a lab subject: points, no level stars
+      S.points += G.score + streakBonus;
+      res = { practice: true, title: "⏱️ תרגול מהיר", stars: BB.play.starsFor(G.subject, G.correct), pts: G.score, streakBonus, correct: G.correct };
     } else {
       const stars = BB.play.starsFor(G.subject, G.correct);
       const arr = S.stars[G.subject], best = S.best[G.subject];
@@ -519,7 +527,7 @@ window.BB = window.BB || {};
           : `<div class="r-sub">${gtext("{שלח|שלחי}")} לחברים ותראו מי הכי מהיר!</div>`}
         <button class="btn share" id="r-share">📤 ${gtext("{אתגר|אתגרי}")} חברים</button>`;
     } else {
-      html = `<div class="r-title">${r.title || `${BB.SUBJECTS[G.subject].icon} ${G.mode === "chess" ? "שיעור" : "שלב"} ${G.level}`}</div>
+      html = `<div class="r-title">${r.title || `${BB.SUBJECTS[G.subject].icon} ${isLesson() ? "שיעור" : "שלב"} ${G.level}`}</div>
         <div class="r-stars"${r.play ? " hidden" : ""}>${[1, 2, 3].map((k) => `<span class="rs ${k <= r.stars ? "on" : ""}" style="--d:${k * 0.35}s">★</span>`).join("")}</div>
         <div class="r-score"><span id="r-count">0</span><small>נקודות</small></div>
         <div class="r-sub">${r.sub || `${r.correct} תשובות נכונות ${r.newBest ? "· 🏆 שיא חדש!" : ""}`}</div>`;
@@ -528,11 +536,11 @@ window.BB = window.BB || {};
     if (r.starBonus) extras.push(`⭐ בונוס כוכבים <bdi>+${r.starBonus}</bdi>`);
     if (r.streakBonus) extras.push(`🔥 רצף ${S.streak.count} ${S.streak.count === 1 ? "יום" : "ימים"} <bdi>+${r.streakBonus}</bdi>`);
     if (r.daily && r.pts) extras.push(`⚡ אתגר <bdi>+${r.pts}</bdi>`);
-    if (r.unlocked) extras.push(`🔓 ${G.mode === "chess" ? "שיעור" : "שלב"} ${G.level + 1} נפתח!`);
+    if (r.unlocked) extras.push(`🔓 ${isLesson() ? "שיעור" : "שלב"} ${G.level + 1} נפתח!`);
     html += extras.length ? `<div class="r-extras">${extras.map((e, i) => `<span style="--d:${0.9 + i * 0.25}s">${e}</span>`).join("")}</div>` : "";
     html += `<div class="r-btns">
         ${r.daily ? `<button class="btn" id="r-again">🔁 עוד פעם</button>`
-          : `<button class="btn" id="r-again">🔁 שוב</button>${!r.play && r.stars > 0 && G.level < 10 ? `<button class="btn go" id="r-next">${G.mode === "chess" ? "השיעור הבא" : "שלב הבא"} ⬅</button>` : ""}`}
+          : `<button class="btn" id="r-again">🔁 שוב</button>${!r.play && !r.practice && r.stars > 0 && G.level < 10 ? `<button class="btn go" id="r-next">${isLesson() ? "השיעור הבא" : "שלב הבא"} ⬅</button>` : ""}`}
         <button class="btn home" id="r-home">🏠 בית</button></div>`;
     box.innerHTML = html;
     if (!r.daily) {
@@ -630,12 +638,13 @@ window.BB = window.BB || {};
     if ($("#settings").classList.contains("show")) { $("#settings").classList.remove("show"); return true; }
     if (current === "game") { if (!G.over) { G.over = true; BB.audio.hush(); } openLevelsOrHome(); return true; }
     if (current === "chess") { BB.chess.leave(); openLevels("chess"); return true; }
+    if (current === "lab") { const s = BB.lab.V.subj; BB.lab.leave(); openLevels(s); return true; }
     if (current === "levels" || current === "result" || current === "daily") { goHome(); return true; }
     return false;
   };
   function openLevelsOrHome() { if (G.mode === "daily") goHome(); else openLevels(G.subject); }
 
-  function begin(subject, level) { if (subject === "chess") BB.chess.startLesson(level); else startGame("level", subject, level); }
+  function begin(subject, level) { if (subject === "chess") BB.chess.startLesson(level); else if (BB.lab.isLab(subject)) BB.lab.start(subject, level); else startGame("level", subject, level); }
 
   // ------------------------------------------------------------ wiring
   function wire() {
@@ -658,11 +667,17 @@ window.BB = window.BB || {};
       if (by("[data-play]")) { BB.audio.play("whoosh"); BB.chess.startPlay(+by("[data-play]").dataset.play); return; }
       if (by("#c-quit")) { BB.audio.play("click"); BB.back(); return; }
       if (by(".c-new")) { BB.audio.play("click"); openLevels("chess"); return; }
+      if (by("#lv-quiz")) { BB.audio.play("whoosh"); startGame("practice", mapSubject, unlockedLevel(mapSubject)); return; }
+      if (by("#lab-quit")) { BB.audio.play("click"); BB.back(); return; }
+      if (by("#lab-say")) { BB.audio.say(BB.lab.V.spoken, "he-IL", { force: true }); return; }
+      if (by(".lab-opt")) { BB.lab.answer(+by(".lab-opt").dataset.o, by(".lab-opt")); return; }
+      if (by(".lab-next")) { BB.lab.next(); return; }
+      if (by(".lab-prev")) { BB.lab.prev(); return; }
       if (by(".ans")) { const b = by(".ans"); answer(+b.dataset.i, b); return; }
       if (by("#daily-card") || by("#cb-go")) { BB.audio.play("whoosh"); openDaily(); return; }
       if (by("#d-go")) { startGame("daily", "mix", 0); return; }
       if (by("#d-share") || by("#r-share")) { share(); return; }
-      if (by("#r-again")) { BB.audio.play("click"); G.mode === "daily" ? startGame("daily", "mix", 0) : G.mode === "chessplay" ? BB.chess.startPlay(G.level) : begin(G.subject, G.level); return; }
+      if (by("#r-again")) { BB.audio.play("click"); G.mode === "daily" ? startGame("daily", "mix", 0) : G.mode === "chessplay" ? BB.chess.startPlay(G.level) : G.mode === "practice" ? startGame("practice", G.subject, G.level) : begin(G.subject, G.level); return; }
       if (by("#r-next")) { BB.audio.play("click"); begin(G.subject, G.level + 1); return; }
       if (by("#r-home") || by(".to-home")) { BB.audio.play("click"); goHome(); return; }
       if (by("#g-quit")) { BB.audio.play("click"); BB.back(); return; }
@@ -692,17 +707,19 @@ window.BB = window.BB || {};
     const demo = fresh();
     demo.profile = { name: "נועם", gender: "m", avatar: "🦊", since: today() };
     demo.points = 1240; demo.streak = { count: 4, last: today(), best: 6 };
-    demo.stars = { math: [3, 3, 2, 1], english: [3, 2, 2], science: [2, 1], chess: [3, 3, 2] };
-    demo.best = { math: [190, 170, 120, 80], english: [180, 120, 110], science: [100, 70], chess: [] };
+    demo.stars = { math: [3, 3, 2, 1], english: [3, 2, 2], science: [2, 1], chess: [3, 3, 2], physics: [3, 3, 2], robotics: [3, 2], electronics: [3, 3, 3, 2] };
+    demo.best = { math: [190, 170, 120, 80], english: [180, 120, 110], science: [100, 70], chess: [], physics: [], robotics: [], electronics: [] };
     demo.daily = { date: today(), best: 18.7, tries: 1 };
     demo.friends = { date: today(), list: [{ n: "מאיה", t: 16.2 }, { n: "יונתן", t: 24.9 }] };
     Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, demo);
     BB.state = S;
     document.body.classList.add("shot");
+    const arg = (k, d) => (new RegExp("[?&]" + k + "=(\\w+)").exec(location.search) || [0, d])[1];
     const go = {
       gate: () => startGate(), home: () => goHome(true), levels: () => openLevels("english"),
       math: () => startGame("level", "math", 6), english: () => startGame("level", "english", 1),
       science: () => startGame("level", "science", 5), daily: () => openDaily(),
+      labmap: () => openLevels(arg("s", "physics")), lab: () => BB.lab.start(arg("s", "physics"), +arg("n", 1), +arg("i", 0)),
       chessmap: () => openLevels("chess"), lesson: () => BB.chess.startLesson(6), chessplay: () => BB.chess.startPlay(0),
       king: () => { S.points = 34000; goHome(); }, rankup: () => { show("home"); renderHome(); rankUp(+(/r=(\d)/.exec(location.search) || [0, 8])[1]); },
       result: () => { Object.assign(G, { mode: "level", subject: "math", level: 4 }); showResult({ stars: 3, prevStars: 1, newBest: true, pts: 190, starBonus: 50, streakBonus: 40, correct: 15, unlocked: true }); },
@@ -724,7 +741,7 @@ window.BB = window.BB || {};
       startGate();
     });
   }
-  BB.app = { gtext, chessDone, chessGameOver, start, show, goHome, openLevels, startGame, confetti, S, VERSION, testEnd: () => endGame(), G };
+  BB.app = { gtext, chessDone, lessonDone, chessGameOver, start, show, goHome, openLevels, startGame, confetti, S, VERSION, testEnd: () => endGame(), G };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 
   if ("serviceWorker" in navigator && location.protocol === "https:" && !window.AndroidBridge) {

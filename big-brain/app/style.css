@@ -434,3 +434,51 @@ body.shot #fx { display: none; }
 @media (min-height: 800px) { .prof { width: 260px; height: 282px; } }
 body.shot .floaters { display: none; }
 bdi { direction: ltr; unicode-bidi: isolate; }
+
+/* ---------------------------------------------------------------- the lab: physics, robotics, electronics */
+.sub-head { margin: 6px 4px 0; font-size: 1.2rem; } .sub-head span { background: #ffd84d; color: #6b3a00; font-size: .8rem; padding: 2px 10px; border-radius: 99px; }
+.subjects.lab3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
+.lab3 .subject { min-height: 138px; padding: 12px 2px 10px; } .lab3 .s-name { font-size: 1rem; } .lab3 .s-level { font-size: .78rem; }
+.lv-quiz { display: none; align-items: center; gap: 12px; width: 100%; text-align: start; background: var(--card); color: var(--ink); border-radius: 22px; padding: 12px 16px; margin: 8px 0; box-shadow: 0 6px 0 rgba(0, 0, 0, .2); }
+.lv-quiz.show { display: flex; } .lv-quiz:active { transform: translateY(4px); } .lv-quiz div { flex: 1; } .lv-quiz b, .lv-quiz small { display: block; } .lv-quiz span { font-size: 1.9rem; }
+.lv-quiz i { font-style: normal; color: #fff; background: linear-gradient(160deg, var(--g1), var(--g2)); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+#lab { --g1: #ff8a5c; --g2: #c2339b; position: relative; }
+#lab::before { content: ""; position: fixed; inset: 0; z-index: -1; opacity: .5; background: linear-gradient(170deg, var(--g1), transparent 45%, var(--g2)); }
+.lab-panel { margin-top: 4px; } .lab-panel .c-text { min-height: 3.4em; } .lab-panel b { color: #c2185b; }
+.lab-stage { margin-top: 14px; border-radius: 24px; overflow: hidden; border: 5px solid rgba(255, 255, 255, .92); background: #fff; box-shadow: 0 8px 0 rgba(0, 0, 0, .18), 0 16px 30px rgba(10, 0, 40, .3); flex: none; }
+.lab-stage.empty { display: none; } .lab-cv { display: block; width: 100%; touch-action: manipulation; }
+.lab-pic { font-size: 5rem; text-align: center; padding: 26px 8px; background: radial-gradient(circle at 50% 40%, #fff, #e9e0ff); animation: none; line-height: 1.2; }
+.k-ask .lab-pic { font-size: 3.6rem; padding: 12px 8px; }
+.lab-ctrl { margin-top: 14px; }
+.lab-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 6px 0; font-weight: 800; }
+.lab-hint { text-align: center; font-size: .9rem; font-weight: 700; } .lab-big { font-size: 1.15rem; min-width: 130px; text-align: center; }
+.chipbtn { background: var(--card); color: var(--ink); font-weight: 800; border-radius: 16px; padding: 10px 14px; min-height: 46px; box-shadow: 0 4px 0 rgba(0, 0, 0, .25); border: 3px solid transparent; }
+.chipbtn.on { border-color: #17b866; background: #dfffe9; } .chipbtn:active { transform: translateY(3px); }
+.lab-sl { display: flex; align-items: center; gap: 10px; background: rgba(0, 0, 0, .28); border-radius: 18px; padding: 10px 14px; margin: 7px 0; font-weight: 800; font-size: .98rem; }
+.lab-sl span { flex: 0 0 34%; } .lab-sl b { flex: 0 0 62px; text-align: center; color: #ffd84d; }
+.lab-sl input { flex: 1; min-width: 0; height: 30px; accent-color: #ffd84d; direction: ltr; }
+.lab-read { text-align: center; color: var(--ink); font-weight: 800; min-height: 1.5em; background: #f3efff; }
+.lab-read:empty { display: none; }
+.circ-host { background: linear-gradient(#f7fbff, #e6eefc); } .circ { display: block; width: 100%; }
+.wire { stroke: #46506b; stroke-width: 7; fill: none; stroke-linecap: round; }
+.flow { stroke: #ffc400; stroke-width: 5; fill: none; stroke-linecap: round; stroke-dasharray: 2 14; animation: flow .5s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -16; } }
+.cp-bg { fill: #fff; stroke: #b9c4dc; stroke-width: 2; } .cp-part.tap { cursor: pointer; } .cp-part.tap .cp-bg { stroke: #8f6bff; stroke-width: 3; fill: #f4efff; }
+.cp-id { font-size: 11px; font-weight: 900; text-anchor: middle; fill: #24124a; }
+.spin { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
+.buzz { animation: pulseTxt .25s infinite; }
+.k-robot { background: #cfe3ff; }
+.rb-grid { position: relative; direction: ltr; display: grid; grid-template-columns: repeat(var(--cols), 1fr); width: min(100%, calc(34dvh * var(--cols) / var(--rows))); margin: 0 auto; }
+.rb-cell { aspect-ratio: 1; border: 1px solid rgba(47, 98, 224, .18); background: #f2f8ff; display: grid; place-items: center; }
+.rb-cell.wall { background: repeating-linear-gradient(0deg, #c9683f 0 10px, #a94f2b 10px 12px); border-color: #8d3f20; border-radius: 6px; }
+.rb-star { font-size: clamp(20px, 7vw, 36px); } .rb-star.got { transition: .4s; transform: scale(2); opacity: 0; }
+.rb-bot { position: absolute; left: 0; top: 0; width: calc(100% / var(--cols)); aspect-ratio: 1; padding: 11%; padding: calc(8% / var(--cols)); transition: transform .36s ease-in-out; }
+.rb-bot .bot-svg { width: 76%; height: 76%; position: absolute; inset: 12%; } .rb-bot.bump .bot-svg { animation: bump .4s; }
+@keyframes bump { 30% { transform: translate(8%, -6%) rotate(12deg); } 60% { transform: translate(-8%, 4%) rotate(-12deg); } }
+.rb-dir { position: absolute; inset: 0; transition: transform .36s; } .rb-dir span { position: absolute; right: -2%; top: 50%; transform: translateY(-50%); color: #ff9a00; font-size: 20px; line-height: 1; text-shadow: 0 0 2px #6b3a00; z-index: 2; }
+.rb-prog-wrap { position: relative; } .rb-prog { direction: ltr; display: flex; flex-wrap: wrap; gap: 5px; min-height: 58px; padding: 8px; background: rgba(0, 0, 0, .3); border-radius: 18px; border: 2px dashed rgba(255, 255, 255, .4); }
+.rb-empty { direction: rtl; margin: auto; opacity: .85; font-size: .95rem; font-weight: 700; } .rb-count { position: absolute; top: -10px; left: 10px; background: #ffd84d; color: #6b3a00; border-radius: 99px; padding: 0 9px; font-size: .8rem; font-weight: 900; }
+.rb-blk { background: #2f62e0; border-radius: 12px; min-width: 42px; height: 42px; font-size: 1.15rem; box-shadow: 0 3px 0 rgba(0, 0, 0, .3); padding: 0 6px; }
+.rb-blk.b-L, .rb-blk.b-R { background: #e0802f; } .rb-blk.b-S { background: #a33ad0; } .rb-blk.now { outline: 4px solid #ffd84d; transform: translateY(-3px); }
+.rb-blk.big { height: 60px; min-width: 84px; font-size: 1.3rem; padding: 2px 10px; } .rb-blk.big small { display: block; font-size: .78rem; font-weight: 800; }
+@media (max-height: 760px) { .lab-pic { font-size: 3.6rem; padding: 14px 8px; } }
