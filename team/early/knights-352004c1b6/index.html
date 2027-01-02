@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+<title>משחק האבירים</title>
+<style>
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#140d08; -webkit-user-select:none; user-select:none; }
+  #unity-canvas { width:100%; height:100%; display:block; background:#140d08; outline:none; }
+  #loading { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font:20px Arial, sans-serif; gap:18px; text-align:center; background:radial-gradient(circle,#6b3a16,#140d08); }
+  #loading h1 { margin:0; font-size:min(72px,14vw); color:#ffcf5a; text-shadow:3px 4px 0 #2a1205; }
+  #bar { width:min(420px,70vw); height:18px; border-radius:9px; background:#fff3; overflow:hidden; border:2px solid #ffcf5a; }
+  #fill { width:0%; height:100%; background:linear-gradient(90deg,#d8561a,#ffe27a); }
+  #phone { display:none; font-size:17px; color:#ffd9a0; max-width:80vw; }
+  @media (pointer: coarse) { #phone { display:block; } }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="loading"><h1>⚔️ משחק האבירים</h1><div id="bar"><div id="fill"></div></div><div id="msg">האבירים מחדדים את החרבות...</div><div id="phone">המשחק הזה בנוי למחשב עם מקלדת ועכבר.</div></div>
+<script>
+  // a refused mouse lock (e.g. right after Esc) must not stop the game with an error message
+  (function () { var r = Element.prototype.requestPointerLock; if (!r) return; Element.prototype.requestPointerLock = function (o) { try { var p = r.call(this, o); return p && p.catch ? p.catch(function () {}) : p; } catch (e) {} }; })();
+  window.addEventListener('unhandledrejection', function (e) { if (/pointer lock/i.test(String(e.reason))) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+</script>
+<script src="Build/WebGL.loader.js?v=1.0.0"></script>
+<script>
+  var canvas = document.getElementById('unity-canvas');
+  createUnityInstance(canvas, { dataUrl: 'Build/WebGL.data.unityweb?v=1.0.0', frameworkUrl: 'Build/WebGL.framework.js.unityweb?v=1.0.0', codeUrl: 'Build/WebGL.wasm.unityweb?v=1.0.0', streamingAssetsUrl: 'StreamingAssets', companyName: 'ArciKid', productName: 'KnightsGame', productVersion: '1.0.0' },
+    function (p) { document.getElementById('fill').style.width = (p * 100) + '%'; })
+  .then(function (u) { window.unity = u; document.getElementById('loading').style.display = 'none'; canvas.focus(); })
+  .catch(function (e) { document.getElementById('msg').textContent = 'המשחק לא נטען במכשיר הזה. (' + e + ')'; });
+  canvas.addEventListener('pointerdown', function () { canvas.focus(); });
+</script>
+</body>
+</html>
