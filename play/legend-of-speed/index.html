@@ -556,6 +556,12 @@ void main(){vec2 c=uv-.5;float r2=dot(c,c);vec3 col;
 const canvas = document.getElementById('gl');
 const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
 if (!gl) { document.getElementById('nogl').style.display = 'flex'; throw new Error('WebGL2 missing'); }
+// which graphics card draws the game: a strong one gets the full screen resolution
+const GPU = (() => {
+  let s = ''; try { const d = gl.getExtension('WEBGL_debug_renderer_info'); s = String(gl.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (e) { }
+  const m = /^ANGLE \([^,]*,\s*([^,]+)/.exec(s), name = (m ? m[1] : s).replace(/\s*(\(0x|Direct3D|OpenGL|\/PCIe|, or similar).*$/i, '').replace(/\((R|TM)\)/gi, '').replace(/\s+/g, ' ').trim();
+  return { name, strong: /RTX|GTX|Quadro|Radeon (RX|Pro)|Arc.* [AB]\d{3}|Apple M\d/i.test(name), intel: /Intel/i.test(name) && !/Arc.* [AB]\d{3}/i.test(name) };
+})();
 const extC = gl.getExtension('EXT_color_buffer_float'), extF = extC || gl.getExtension('EXT_color_buffer_half_float');
 gl.getExtension('OES_texture_float_linear');
 const extA = gl.getExtension('EXT_texture_filter_anisotropic');
@@ -645,22 +651,30 @@ function makeRT(w, h) {
   for (let i = 0; i < 6; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); r.b.push(target(a, b)); } RT = r;
 }
 // quality: resolution, antialiasing, shadows and weather follow the measured frame time
-const Q = { scale: .8, ceil: 1, ms: 2, acc: 0, n: 0, good: 0, shadows: true, wea: 1, auto: true };
+const Q = { scale: .8, ceil: 1, ms: 2, w: [], per: 16.7, age: 0, good: 0, shadows: true, wea: 1, auto: true };
 function setQuality(mode, scale) {
-  Q.auto = mode === 'auto'; Q.scale = mode === 'fast' ? .55 : mode === 'nice' ? 1 : clamp(scale || .8, .4, 1);
-  Q.ceil = 1; Q.acc = Q.n = Q.good = 0; applyQ();
+  Q.auto = mode === 'auto'; Q.scale = mode === 'fast' ? .55 : mode === 'nice' ? 1 : clamp(scale || .8, GPU.strong ? .6 : .4, 1);
+  Q.ceil = 1; Q.w.length = Q.good = Q.age = 0; Q.skip = 1; applyQ();
 }
-function applyQ() { const a = Q.auto, s = Q.scale; Q.ms = s > .9 && !a ? 4 : s > .62 ? 2 : 0; Q.shadows = s > .5 && (a || s > .6); Q.wea = s > .7 ? 1 : s > .5 ? .6 : .35; resize(); }
+function applyQ() { const a = Q.auto, s = Q.scale; Q.ms = s > (GPU.strong ? .7 : .9) && (!a || GPU.strong) ? 4 : s > .62 ? 2 : 0; Q.shadows = s > .5 && (a || s > .6); Q.wea = s > .7 ? 1 : s > .5 ? .6 : .35; resize(); }
 function resize() {
   const d = Math.min(window.devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-  const cap = Math.min(1, Math.sqrt((Q.auto ? 1.7e6 : 2.1e6) / Math.max(1, W * H * d * d)));
+  const cap = Math.min(1, Math.sqrt((GPU.strong ? 8.3e6 : Q.auto ? 1.7e6 : 2.1e6) / Math.max(1, W * H * d * d)));
   const w = Math.max(64, Math.round(W * d * cap * Q.scale)), h = Math.max(64, Math.round(H * d * cap * Q.scale));
   if (!RT || RT.w !== w || RT.h !== h || RT.qm !== Q.ms) { canvas.width = w; canvas.height = h; makeRT(w, h); }
 }
 addEventListener('resize', resize);
 function autoQuality(ms) {
-  if (!Q.auto || ms > 900) return; Q.acc += Math.min(ms, 120); if (++Q.n < 24) return; const m = Q.acc / Q.n; Q.acc = Q.n = 0;
+  if (!Q.auto || ms > 900) return; Q.w.push(Math.min(ms, 120)); if (Q.w.length < 24) return;
+  const L = Q.w.sort((a, b) => a - b).slice(0, 21), m = L.reduce((a, b) => a + b, 0) / L.length; Q.w = []; // three hiccups in a window do not count
   if (Q.skip) { Q.skip--; return; } // the window right after a change is not representative
+  if (GPU.strong) { // keep the refresh rate of the screen (up to 120), but never at the price of a blurry picture
+    Q.per = clamp(Math.min(Q.per, m), 8.3, 16.9); const lo = m > 18.5 ? .6 : .8;
+    if (++Q.age > 150) { Q.age = 0; Q.ceil = Math.min(1, Q.ceil * 1.1); }
+    if (m > Q.per * 1.15 && Q.scale > lo) { if (Q.up) Q.ceil = Q.scale * .94; Q.up = false; Q.good = 0; Q.scale = Math.max(lo, Q.scale * .9); Q.skip = 1; applyQ(); Save.d.q = Q.scale; }
+    else if (m < Q.per * 1.06 && Q.scale < Q.ceil * .99) { if (++Q.good > 3) { Q.good = 0; Q.up = true; Q.skip = 1; Q.scale = Math.min(Q.ceil, Q.scale * 1.12); applyQ(); Save.d.q = Q.scale; } }
+    else Q.good = 0; return;
+  }
   if (m > 18.5 && Q.scale > .4) { if (Q.up) Q.ceil = Q.scale * .94; Q.up = false; Q.good = 0; Q.scale = Math.max(.4, Q.scale * clamp(Math.sqrt(14.5 / m), .62, .92)); Q.skip = 1; applyQ(); Save.d.q = Q.scale; }
   else if (m < 17.4 && Q.scale < Q.ceil * .97) { if (++Q.good > (m < 11 ? 5 : 14)) { Q.good = 0; Q.up = true; Q.skip = 1; Q.scale = Math.min(Q.ceil, Q.scale * 1.1); applyQ(); Save.d.q = Q.scale; } }
   else Q.good = 0;
@@ -683,7 +697,7 @@ const ID = M4.id();
 function attrDefaults(t) { gl.vertexAttrib4f(4, 0, 0, 0, 0); gl.vertexAttrib4f(5, 1, 1, 1, 0); gl.vertexAttrib4f(6, t ? t[0] : 1, t ? t[1] : 1, t ? t[2] : 1, t && t[3] !== undefined ? t[3] : 1); }
 function drawMesh(u, mesh, m, tint) { gl.uniformMatrix4fv(u.uM, false, m); attrDefaults(tint); gl.bindVertexArray(mesh.vao); gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_INT, 0); }
 function drawSet(u, s, cp, cf, far) {
-  const L = Q.wea > .9 && !Q.auto ? 40 : Q.wea > .9 ? 26 : Q.wea > .5 ? 18 : 11, n = s.lod ? s.cull(cp, cf, [L, L * 2, Q.wea > .5 ? 420 : 220][s.lod - 1], [0, L, L * 2][s.lod - 1]) : s.cull(cp, cf, Math.min(far, s.far)); if (!n) return; // crowd: detailed fans only near the camera
+  const L = Q.wea > .9 && (!Q.auto || GPU.strong) ? 40 : Q.wea > .9 ? 26 : Q.wea > .5 ? 18 : 11, n = s.lod ? s.cull(cp, cf, [L, L * 2, Q.wea > .5 ? 420 : 220][s.lod - 1], [0, L, L * 2][s.lod - 1]) : s.cull(cp, cf, Math.min(far, s.far)); if (!n) return; // crowd: detailed fans only near the camera
   gl.uniformMatrix4fv(u.uM, false, ID); gl.bindVertexArray(s.mesh.vao); gl.bindBuffer(gl.ARRAY_BUFFER, s.mesh.inb);
   gl.bufferData(gl.ARRAY_BUFFER, s.out.subarray(0, n * 12), gl.STREAM_DRAW); gl.drawElementsInstanced(gl.TRIANGLES, s.mesh.n, gl.UNSIGNED_INT, 0, n);
 }
@@ -1251,7 +1265,7 @@ const UPG = [
 const CODES = { SPEED1000: { coins: 1000, msg: 'קיבלת 1000 מטבעות!' }, NINJA: { driver: 'ninja', msg: "סקין הנינג'ה שלך!" }, GOLD: { coins: 5000, msg: 'קיבלת 5000 מטבעות!' } };
 const Save = {
   key: TEST ? 'legendOfSpeed.test' : 'legendOfSpeed.v1',
-  def: () => ({ coins: 0, cars: ['turtle'], car: 'turtle', upg: { engine: 0, wheels: 0, turbo: 0, armor: 0 }, drivers: ['regular'], driver: 'regular', codes: [], best: {}, wins: {}, races: 0, map: 0, music: true, sfx: true, auto: true, help: true, gfx: 'auto', q: .8 }),
+  def: () => ({ coins: 0, cars: ['turtle'], car: 'turtle', upg: { engine: 0, wheels: 0, turbo: 0, armor: 0 }, drivers: ['regular'], driver: 'regular', codes: [], best: {}, wins: {}, races: 0, map: 0, music: true, sfx: true, auto: true, help: true, gfx: 'auto', q: .8, gpu: '' }),
   d: null,
   load() {
     const d = this.def(); let o = null; try { o = JSON.parse(localStorage.getItem(this.key)); } catch (e) { }
@@ -1442,7 +1456,7 @@ const Game = {
 // A flight stick (Logitech Extreme 3D and friends) has no "standard" mapping: axes 0/1 are the stick, axis 9 is the hat,
 // button 0 is the trigger, button 1 the thumb button and 6+ sit on the base. Gamepads (Xbox, PlayStation) are "standard".
 const Pad = {
-  on: false, kind: 'stick', prev: {}, rep: 0, dir: '', key: null, scope: null, hold: 0,
+  on: false, kind: 'stick', prev: {}, rep: 0, dir: '', key: null, scope: null, hold: 0, said: {}, rest: null, gone: 0,
   read(g) {
     const A = i => { const v = g.axes[i]; return Number.isFinite(v) ? v : 0; }, B = i => { const b = g.buttons[i]; return b ? (b.pressed ? Math.max(b.value, .6) : b.value) : 0; }, dz = (v, d, m) => Math.abs(v) < d ? 0 : Math.sign(v) * Math.min(1, (Math.abs(v) - d) / (m - d));
     const s = g.mapping === 'standard', q = { kind: s ? 'pad' : 'stick', x: dz(A(0), .1, .8), y: dz(A(1), .15, .85), hx: 0, hy: 0 };
@@ -1453,12 +1467,14 @@ const Pad = {
     }
     if (q.hx) q.x = q.hx; q.busy = Math.abs(q.x) > .35 || Math.abs(q.y) > .35 || q.hy !== 0 || q.gas > .3 || q.brake > .3 || q.turbo || q.ok || q.pause; return q;
   },
-  off() { if (!this.on) return; this.on = false; this.zero(); this.mark(null); if (Game.mode === 'race') UI.hint(); },
+  off() { if (!this.on) return; this.on = false; this.rest = null; this.zero(); this.mark(null); if (Game.mode === 'race') UI.hint(); },
   zero() { Input.x = Input.pg = Input.pb = Input.pt = 0; },
   poll(dt) {
     let q = null; try { for (const g of navigator.getGamepads ? navigator.getGamepads() : []) if (g && g.connected && g.axes.length > 1) { const r = this.read(g); if (!q || r.busy && !q.busy) q = r; } } catch (e) { }
-    if (!q) { if (this.on) { this.off(); if (Game.mode === 'race') Game.pause(true); } this.prev = {}; return; }
-    if (q.busy && !this.on) { this.on = true; this.kind = q.kind; Sound.init(); UI.toast(q.kind === 'pad' ? 'השלט מחובר!' : "הג'ויסטיק מחובר!", '#5dff7a', 1.6); if (Game.mode === 'race') UI.hint(); }
+    if (!q) { if (this.on && (this.gone += dt) < 1) { this.zero(); return; } this.rest = null; if (this.on) { // a short drop of the cable or the driver is not a disconnection
+      this.off(); if (Game.mode === 'race') Game.pause(true); } this.prev = {}; return; }
+    this.gone = 0; if (!this.on && (!this.rest || !q.busy)) this.rest = { x: q.x, y: q.y }; // a stick that rests off centre must not take over from the keyboard again and again
+    if (!this.on && q.busy && (Math.abs(q.x - this.rest.x) > .3 || Math.abs(q.y - this.rest.y) > .3 || ['ok', 'turbo', 'pause', 'hx', 'hy'].some(k => q[k] && !this.prev[k]))) { this.on = true; this.kind = q.kind; Sound.init(); if (!this.said[q.kind]) UI.toast(q.kind === 'pad' ? 'השלט מחובר!' : "הג'ויסטיק מחובר!", '#5dff7a', 1.6); this.said[q.kind] = true; if (Game.mode === 'race') UI.hint(); }
     const p = this.prev, hit = k => q[k] && !p[k]; this.prev = q; if (!this.on) return; this.kind = q.kind;
     const r = Game.race, root = !$('#pause').hidden ? '#pause' : !$('#result').hidden ? '#result' : Game.mode === 'menu' ? '#menu' : null;
     if (!root) {
@@ -1549,7 +1565,7 @@ const UI = {
     else if (a === 'again') return Game.start(Game.race.mi); else if (a === 'home') { this.tab = 'race'; return Game.menu(); } else if (a === 'homeshop') { this.tab = 'cars'; return Game.menu(); } else if (a === 'resume') return Game.pause(false); else if (a === 'pause') return Game.pause(); else if (a === 'gear') { $('#gear').hidden = !$('#gear').hidden; this.gear(); return; } else if (a === 'opt') { d[v] = !d[v]; Sound.vol(); Save.put(); this.gear(); this.touch(); return; } else if (a === 'gfx') { d.gfx = { auto: 'fast', fast: 'nice', nice: 'auto' }[d.gfx] || 'auto'; setQuality(d.gfx, d.q); Save.put(); this.gear(); return; } else if (a === 'full') { const e = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (e.requestFullscreen) e.requestFullscreen().catch(() => { }); return; }
     Save.put(); this.render();
   },
-  gear() { const d = Save.d; $('#gearB').innerHTML = [['music', '🎵 מוזיקה'], ['sfx', '🔊 צלילים'], ['help', '🛟 עזרה בהיגוי'], ['auto', "🕹 גז אוטומטי (ג'ויסטיק וטלפון)"]].map(([k, n]) => `<button class="opt ${d[k] ? 'on' : ''}" data-a="opt" data-v="${k}"><span>${n}</span><i></i></button>`).join('') + `<button class="opt" data-a="gfx"><span>✨ גרפיקה</span><b>${{ auto: 'אוטומטית', fast: 'מהירה', nice: 'הכי יפה' }[d.gfx]}</b></button>` + '<button class="opt" data-a="full"><span>⛶ מסך מלא</span></button>'; }
+  gear() { const d = Save.d; $('#gearB').innerHTML = [['music', '🎵 מוזיקה'], ['sfx', '🔊 צלילים'], ['help', '🛟 עזרה בהיגוי'], ['auto', "🕹 גז אוטומטי (ג'ויסטיק וטלפון)"]].map(([k, n]) => `<button class="opt ${d[k] ? 'on' : ''}" data-a="opt" data-v="${k}"><span>${n}</span><i></i></button>`).join('') + `<button class="opt" data-a="gfx"><span>✨ גרפיקה</span><b>${{ auto: 'אוטומטית', fast: 'מהירה', nice: 'הכי יפה' }[d.gfx]}</b></button>` + '<button class="opt" data-a="full"><span>⛶ מסך מלא</span></button>' + `<div style="font-size:14px;line-height:1.45;padding:2px 8px;opacity:.9">🖥 כרטיס מסך: <bdi>${GPU.name.replace(/[<&]/g, '')}</bdi> · <bdi>${canvas.width}×${canvas.height}</bdi>${GPU.intel && /Windows/.test(navigator.userAgent) ? '<br>⚠ זה כרטיס חלש. אם יש במחשב גם כרטיס NVIDIA: הגדרות Windows ← מערכת ← תצוגה ← גרפיקה, בוחרים את הדפדפן ואז "ביצועים גבוהים", וסוגרים ופותחים אותו' : ''}</div>`; }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) { UI.act(b.dataset.a, b.dataset.v); if (b.blur) b.blur(); } });
 for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => Sound.init(), { passive: true });
@@ -1566,8 +1582,8 @@ $('#touch').addEventListener('pointerdown', e => { const k = under(e); if (!k) r
 addEventListener('pointermove', e => { const o = fingers.get(e.pointerId); if (o !== 'l' && o !== 'r') return; const k = under(e); if ((k === 'l' || k === 'r') && k !== o) { fingers.set(e.pointerId, k); syncT(); } }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (fingers.delete(e.pointerId)) syncT(); });
 addEventListener('touchstart', () => { if (!UI.tc) UI.touch(true); }, { passive: true }); document.addEventListener('contextmenu', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
-if (!['auto', 'fast', 'nice'].includes(Save.d.gfx)) Save.d.gfx = 'auto'; makeSigns(); setQuality(Save.d.gfx, Save.d.q); UI.menu(); UI.touch(); Sound.want = 'menu'; Game.raf = requestAnimationFrame(Game.frame);
-if (TEST) window.LOS = { Game, UI, Save, Sound, Race, MAPS, CARS, DRIVERS, Garage, Parts, Input, Pad, Q, V, M4, resize, setQuality, applyQ, autoQuality, getCar, renderScene, gl, canvas, LAPS, CODES, UPG, Track };
+if (!['auto', 'fast', 'nice'].includes(Save.d.gfx)) Save.d.gfx = 'auto'; if (Save.d.gpu !== GPU.name) { Save.d.gpu = GPU.name; Save.d.q = GPU.strong ? 1 : .8; } makeSigns(); setQuality(Save.d.gfx, Save.d.q); UI.menu(); UI.touch(); Sound.want = 'menu'; Game.raf = requestAnimationFrame(Game.frame);
+if (TEST) window.LOS = { GPU, Game, UI, Save, Sound, Race, MAPS, CARS, DRIVERS, Garage, Parts, Input, Pad, Q, V, M4, resize, setQuality, applyQ, autoQuality, getCar, renderScene, gl, canvas, LAPS, CODES, UPG, Track };
 
 </script>
 </body>
